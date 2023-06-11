@@ -1,0 +1,6 @@
+const { body, check } = require("express-validator");
+const { numberOnly, vailEmail } = require("../../utility/rxgExpress");
+
+exports.getUserDataValidation = [
+  check("id", "User id is Empty").not().isEmpty(),  
+];

@@ -109,7 +109,9 @@ exports.isRegistered = (req, res) => {
         userId: data[0].userId,
       });
     } else {
-      apiResponse.notFoundResponse(res, "User not found");
+      apiResponse.successResponseWithData(res, "User not found", {
+        userId: "new",
+      });
     }
   });
 };
