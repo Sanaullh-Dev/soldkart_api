@@ -133,7 +133,6 @@ exports.loginWithPassword = (req, res) => {
         });
       } else {
         bcrypt.compare(password, data.password, (err, result) => {
-          console.log(result);
           if (err) {
             return apiResponse.unauthorizedResponse(res, "Hash compare error");
           } else if (result == true) {

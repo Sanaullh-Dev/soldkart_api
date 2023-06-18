@@ -1,6 +1,7 @@
 var mongoose = require("mongoose");
 
 var AdsPostModel = new mongoose.Schema({
+    _id:mongoose.Schema.Types.ObjectId,
     title : { type : String, require: true },
     describe : { type : String, require: true },
     postImages: { type : Array, default: [] },

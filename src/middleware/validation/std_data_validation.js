@@ -3,18 +3,25 @@ const apiResponse = require("../../helpers/apiResponse");
 // const { numberOnly, vailEmail } = require("../../utility/rxgExpress");
 
 exports.category = [
-  check("name", "Category Name is Empty").not().isEmpty()
+  check("name", "Category Name not given").not().isEmpty()
 ];
 exports.getCategory = [
-  check("id", "Category Id is Empty").not().isEmpty()
+  check("id", "Category Id not given").not().isEmpty()
 ];
 
 exports.subCategory = [
-  check("name", "Category Name is Empty").not().isEmpty(),
-  check("categoryId", "Category Name is Empty").not().isEmpty()
+  check("name", "Category Name not given").not().isEmpty(),
+  check("categoryId", "Category Name not given").not().isEmpty()
 ];
 
 exports.getSubCategory = [
-  // check("sudCatId", "Sub-Category Id is Empty").not().isEmpty(),
-  check("categoryId", "Main Category Id is Empty").not().isEmpty()
+  check("categoryId", "Main Category Id not given").not().isEmpty()
+];
+
+exports.getDistrictsValid = [
+  check("stateId", "State Id not given").not().isEmpty()
+];
+
+exports.getBrandValid = [
+  check("catId", "Category Id not given").not().isEmpty()
 ];

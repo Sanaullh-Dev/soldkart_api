@@ -1,6 +1,7 @@
 var mongoose = require("mongoose");
 
 var UserSchema = new mongoose.Schema({
+  _id:mongoose.Schema.Types.ObjectId,
   name: { type: String, require: true },
   about: { type: String, require: true, default: "" },
   address: { type: String, require: true, default: "" },
