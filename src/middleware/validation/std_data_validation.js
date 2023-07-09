@@ -23,5 +23,11 @@ exports.getDistrictsValid = [
 ];
 
 exports.getBrandValid = [
-  check("catId", "Category Id not given").not().isEmpty()
+  check("mainCatId", "Category Id not given").not().isEmpty()
+];
+
+
+exports.getAdditionalDetailsValid = [
+  check("mainCatId", "State Id not given").not().isEmpty(),
+  check("subCatId", "State Id not given").not().isEmpty()
 ];

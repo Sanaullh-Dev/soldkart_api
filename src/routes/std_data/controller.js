@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 const subCategoryModel = require("../../models/subCategoryModel");
 const LocationsModel = require("../../models/locationsModel");
 const brandNameModel = require("../../models/brandNameModel");
+const additionalDetailsModel = require("../../models/additionalDetails");
 
 exports.addCategory = (req, res, next) => {
   const error = validationResult(req);
@@ -42,7 +43,7 @@ exports.getCategory = (req, res, next) => {
 
   const { id } = req.body;
   const filter = id ? { _id: id } : {};
-  
+
   CategoryModel.find(filter).then((data) => {
     if (data.length > 0) {
       return apiResponse.successResponseWithData(res, "Main Category", data);
@@ -62,7 +63,7 @@ exports.addSubCategory = (req, res, next) => {
 
   var subCategory = new SubCategoryModel({
     name: name,
-    mainCatId: categoryId
+    mainCatId: categoryId,
   });
 
   subCategory
@@ -86,86 +87,111 @@ exports.getSubCategory = (req, res, next) => {
   }
 
   const { mainCatId, subCateId } = req.body;
-  
+
   let filter = {};
 
-  if(mainCatId){
+  if (mainCatId) {
     filter.mainCatId = new mongoose.Types.ObjectId(mainCatId);
   }
-  if(subCateId){
+  if (subCateId) {
     filter._id = new mongoose.Types.ObjectId(subCateId);
   }
 
-  subCategoryModel.find(filter).then((data) => {
-    if (data) {
-      return apiResponse.successResponseWithData(res, "Sub Category", data);
-    }
-    return apiResponse.notFoundResponse(res, "Sub Category Not Found");
-  });
+  subCategoryModel
+    .find(filter)
+    .then((data) =>
+      data
+        ? apiResponse.successResponseWithData(res, "Sub Category", data)
+        : apiResponse.notFoundResponse(res, "Sub Category Not Found")
+    );
 };
 
 exports.getState = (req, res, next) => {
   // const {  } = req.body;
-  LocationsModel.aggregate([
-    { $project : { "name" : 1 } }
-  ]).then((data) => {
-    if (data) {
-      return apiResponse.successResponseWithData(res, "States", data);
-    }
-    return apiResponse.notFoundResponse(res, "State Not Found");
-  });
+  LocationsModel.aggregate([{ $project: { name: 1 } }]).then((data) =>
+    data
+      ? apiResponse.successResponseWithData(res, "States", data)
+      : apiResponse.notFoundResponse(res, "State Not Found")
+  );
 };
 
 exports.getDistricts = (req, res, next) => {
   const error = validationResult(req);
-  
+
   if (!error.isEmpty()) {
     return apiResponse.validationErrorResponse(res, error.array());
   }
 
   const { stateId } = req.body;
 
-  LocationsModel.find({ _id : stateId }, { name: 1, districts: 1}).then((data) => {
-    if (data) {
-      return apiResponse.successResponseWithData(res, "Sub Category", data);
-    }
-    return apiResponse.notFoundResponse(res, "Sub Category Not Found");
-  });
+  LocationsModel.find({ _id: stateId }, { name: 1, districts: 1 }).then(
+    (data) =>
+      data
+        ? apiResponse.successResponseWithData(res, "Districts", data)
+        : apiResponse.notFoundResponse(res, "Districts Not Found")
+  );
 };
 
 exports.getCity = (req, res, next) => {
   const error = validationResult(req);
-  
+
   if (!error.isEmpty()) {
     return apiResponse.validationErrorResponse(res, error.array());
   }
-  
+
   const { stateId } = req.body;
 
-  LocationsModel.find({ _id : stateId }, { name: 1, cities: 1}).then((data) => {
-    if (data) {
-      return apiResponse.successResponseWithData(res, "Sub Category", data);
-    }
-    return apiResponse.notFoundResponse(res, "Sub Category Not Found");
-  });
+  LocationsModel.findOne({ _id: stateId }, { name: 1, cities: 1 }).then(
+    (data) =>
+      data
+        ? apiResponse.successResponseWithData(res, "Cities List", data.cities)
+        : apiResponse.notFoundResponse(res, "Cities List Not Found")
+  );
 };
 
 exports.getBrandName = (req, res, next) => {
   const error = validationResult(req);
-  
+
   if (!error.isEmpty()) {
     return apiResponse.validationErrorResponse(res, error.array());
   }
-  
-  const { catId } = req.body;
+  const { mainCatId, id } = req.body;
 
-  brandNameModel.find({ mainCatId : catId }, { name:1}).then((data) => {
-    if (data) {
-      return apiResponse.successResponseWithData(res, "Sub Category", data);
-    }
-    return apiResponse.notFoundResponse(res, "Sub Category Not Found");
-  });
+  let filter = {};
+
+  if (mainCatId) {
+    filter.mainCatId = new mongoose.Types.ObjectId(mainCatId);
+  }
+  if (id) {
+    filter._id = new mongoose.Types.ObjectId(id);
+  }
+  brandNameModel
+    .find(filter, { name: 1 })
+    .then((data) =>
+      data
+        ? apiResponse.successResponseWithData(res, "Brand Name list", data)
+        : apiResponse.notFoundResponse(res, "Brand Name Not Found")
+    );
 };
 
+exports.getAdditionalDetails = (req, res, next) => {
+  const error = validationResult(req);
 
+  if (!error.isEmpty()) {
+    return apiResponse.validationErrorResponse(res, error.array());
+  }
+  const { mainCatId, subCatId } = req.body;
 
+  let filter = {};
+
+  filter.mainCatId = new mongoose.Types.ObjectId(mainCatId);
+  filter.subCatId = { $in: [new mongoose.Types.ObjectId(subCatId)] };
+
+  additionalDetailsModel
+    .findOne(filter)
+    .then((data) =>
+      data
+        ? apiResponse.successResponseWithData(res, "Additional Details", data)
+        : apiResponse.notFoundResponse(res, "Additional Details Not Found")
+    );
+};
