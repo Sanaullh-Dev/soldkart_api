@@ -22,6 +22,7 @@ class App {
     this.connectToDatabase();
     this.initializeMiddleware();
     this.routes();  
+   
 
     // this.initializeRoutes(routes);
   }
@@ -51,7 +52,13 @@ class App {
     this.express.use(express.json());
     this.express.use(express.urlencoded({ extended: false }));
     this.express.use(cors());
-    this.express.use(cors({ origin: true, credentials: true }));
+    this.express.use(cors({ origin: true, credentials: true })); 
+    this.express.use("/upload/ads_images", express.static("upload/ads_images"));
+    this.express.use("/upload/profile_images", express.static("upload/profile_images"));
+    this.express.use(
+      "/assets",
+      express.static(path.join(__dirname, "assets"))
+    );   
   }
 
   private routes(): void {
@@ -66,13 +73,7 @@ class App {
       if (error.name == "UnauthorizedError") {
         return this.apiResponse.unauthorizedResponse(res, error.message);
       }
-    });
-
-    this.express.use("/ads_image", express.static("upload/ads_images"));
-    this.express.use(
-      "/assets",
-      express.static(path.join(__dirname, "src/assets"))
-    );
+    }); 
 
     // throw 404 if URL not found
     this.express.all("*", (req: Request, res: Response) => {

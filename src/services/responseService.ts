@@ -21,6 +21,11 @@ class ResponseService {
     return res.status(500).json(data);
   }
 
+  public catchError(res: Response): Response {
+    var data = { status: false, message: "Internal Server Error" };
+    return res.status(500).json(data);
+  }
+
   public notFoundResponse(res: Response, msg: string): Response {
     var data = { status: false, message: msg };
     return res.status(404).json(data);

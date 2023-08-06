@@ -6,6 +6,6 @@ var LocationsSchema = new mongoose.Schema({
     name : { type : String, require: true},
     locationsModel: [{ type: String }],
     cities: [{ type: String }],
-});
+},{ timestamps: true });
 
 export default mongoose.model<Locations & mongoose.Document>("Locations", LocationsSchema);

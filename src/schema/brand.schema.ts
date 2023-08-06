@@ -6,6 +6,6 @@ var BrandBrandSchema = new mongoose.Schema({
     name : { type : String, require: true},
     mainCatId: { type : mongoose.Types.ObjectId, ref: "Category"},
     isActive: { type : Boolean, default: true}
-});
+},{ timestamps: true });
 
 export default mongoose.model<Brand & mongoose.Document>("Brand", BrandBrandSchema);

@@ -8,6 +8,6 @@ var SubCategorySchema = new mongoose.Schema({
     imageUrl: { type : String, default: "" },
     mainCatId: { type : mongoose.Types.ObjectId, ref: "Category"},
     isActive: { type : Boolean, default: true}
-});
+},{ timestamps: true });
 
 export default mongoose.model<SubCategory & mongoose.Document>("SubCategory", SubCategorySchema);

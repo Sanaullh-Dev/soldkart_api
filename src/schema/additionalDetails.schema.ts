@@ -6,7 +6,7 @@ var AdditionalDetailsSchema = new mongoose.Schema({
   mainCatId: { type : mongoose.Types.ObjectId, ref: "Category"},
   subCatId: { type : Array},
   fields: { type : Array},  
-});
+},{ timestamps: true });
 
 export default mongoose.model<AdditionalDetails & mongoose.Document>("AdditionalDetail", AdditionalDetailsSchema);
 

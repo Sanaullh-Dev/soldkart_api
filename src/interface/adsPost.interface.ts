@@ -1,11 +1,11 @@
 export interface AdsPost {
     _id?: string;
-    uid: string;
+    uid : string;
     title: string;
     description: string;
-    postImages: [];
+    imageUrl: [];
     price: string;
-    location: string;    
+    location: {};    
     mainCat: string;    
     subMainCat: string;    
     brandId: string;

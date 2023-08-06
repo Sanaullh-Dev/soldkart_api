@@ -1,11 +1,12 @@
 import * as express from "express";
-import AdsPostController from "./controller";
+import AdsPostValidator from "./adsPost.validator";
+import AdsPostController from "./adsPost.controller";
 const adUpload = require("../../services/upload_ads_images");
 
 class AdsPostRoute {
   public express: express.Application;
   public controller = new AdsPostController();
-  // public validator = new StdValidator();
+  public validator = new AdsPostValidator();
 
   constructor() {
     this.express = express();
@@ -14,9 +15,20 @@ class AdsPostRoute {
 
   private initializeRoutes(): void {
     this.express.post(
-      "/savePost",
+      "/uploadImages",
       adUpload.array("imageUrl", 4),
+      this.controller.uploadImages
+    );
+
+    this.express.post(
+      "/savePost",
+      this.validator.savePost,
       this.controller.savePost
+    );
+
+    this.express.post(
+      "/getPost",
+      this.controller.getPost
     );
   }
 }

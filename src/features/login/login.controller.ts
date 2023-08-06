@@ -200,7 +200,6 @@ class LoginController {
         userId: userId,
         password: password,
       }).then((data: any) => {
-        console.log("🚀 ~ file: login.controller.ts:201 ~ LoginController ~ data:", data)
         if (data.length > 0) {
           this.apiResponse.successResponseWithData(res, "Valid User", data);
         } else {
