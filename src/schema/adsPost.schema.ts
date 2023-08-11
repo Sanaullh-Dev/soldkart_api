@@ -12,7 +12,7 @@ var AdsPostSchema = new mongoose.Schema({
     mainCat : { type : mongoose.Types.ObjectId, ref: "Category" },
     subMainCat : { type : mongoose.Types.ObjectId, ref: "SubCategory" },
     brandId : { type : mongoose.Types.ObjectId, ref: "Brand" },
-    additional: { type: Object },
+    additionalDetails: { type: Object },
     isActive: { type : Boolean, default: true }
 },{ timestamps: true });
 

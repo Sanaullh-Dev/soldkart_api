@@ -41,12 +41,15 @@ class AdsPostController {
         return this.apiResponse.validationErrorResponse(res, error.array());
       }
       const data: AdsPost = req.body;
+      console.log("🚀 ~ file: adsPost.controller.ts:44 ~ AdsPostController ~ savePost= ~ data:", data)
 
       var adsPost = new AdsPostSchema({
         ...data,
       });
+      console.log("🚀 ~ file: adsPost.controller.ts:49 ~ AdsPostController ~ savePost= ~ adsPost:", adsPost)
 
       const savedData = await adsPost.save();
+      console.log("🚀 ~ file: adsPost.controller.ts:52 ~ AdsPostController ~ savePost= ~ savedData:", savedData)
 
       return this.apiResponse.successResponseWithData(
         res,
@@ -69,6 +72,7 @@ class AdsPostController {
       const postList = await this.adsPostSchema
         .find()
         .populate("uid", "name profileImage status");
+      console.log("🚀 ~ file: adsPost.controller.ts:75 ~ AdsPostController ~ getPost= ~ postList:", postList)
 
       return this.apiResponse.successResponseWithData(
         res,

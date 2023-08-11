@@ -9,6 +9,6 @@ export interface AdsPost {
     mainCat: string;    
     subMainCat: string;    
     brandId: string;
-    additional: {};
+    additionalDetails: {};
     isActive: Boolean;
 }
