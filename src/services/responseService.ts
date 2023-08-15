@@ -2,12 +2,12 @@ import { NextFunction, Request, Response } from "express";
 
 class ResponseService {
   
-  public successResponse(res: Response, msg: string): Response {
+  public successRes(res: Response, msg: string): Response {
     var data = { status: true, message: msg };
     return res.status(200).json(data);
   }
 
-  public successResponseWithData(
+  public successResData(
     res: Response,
     msg: string,
     data: any
@@ -26,12 +26,12 @@ class ResponseService {
     return res.status(500).json(data);
   }
 
-  public notFoundResponse(res: Response, msg: string): Response {
+  public notFoundRes(res: Response, msg: string): Response {
     var data = { status: false, message: msg };
     return res.status(404).json(data);
   }
 
-  public validationErrorWithData(
+  public validationErrorData(
     res: Response,
     msg: string,
     data: any
@@ -40,12 +40,12 @@ class ResponseService {
     return res.status(400).json(resData);
   }
 
-  public unauthorizedResponse(res: Response, msg: string): Response {
+  public unauthorizedRes(res: Response, msg: string): Response {
     var data = { status: false, message: msg };
     return res.status(401).json(data);
   }
 
-  public validationErrorResponse(res: Response, errors: Array<any>): Response {
+  public validationErrorRes(res: Response, errors: Array<any>): Response {
     let validationErrors;
     if (errors) {
       validationErrors = {};

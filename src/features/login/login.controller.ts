@@ -7,7 +7,7 @@ const { validationResult } = require("express-validator");
 import * as bcrypt from "bcrypt";
 
 class LoginController {
-  public apiResponse = new ResponseService();
+  public apiRes = new ResponseService();
   public otpServices = new OTPServices();
   public userAuth = new UserAuth();
   
@@ -21,7 +21,7 @@ class LoginController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
 
       const { loginWith, phone, email, password, name } = req.body;
@@ -42,7 +42,7 @@ class LoginController {
             userId: result.userId,
             loginWith: result.loginWith,
           });
-          return this.apiResponse.successResponseWithData(
+          return this.apiRes.successResData(
             res,
             "New user register successfully",
             { user: result, token: token }
@@ -50,7 +50,7 @@ class LoginController {
         });
       });
     } catch (error) {
-      this.apiResponse.errorResponse(res, "Something Wrong in Sign Up");
+      this.apiRes.errorResponse(res, "Something Wrong in Sign Up");
     }
   };
 
@@ -59,7 +59,7 @@ class LoginController {
     const error = validationResult(req);
 
     if (!error.isEmpty()) {
-      return this.apiResponse.validationErrorResponse(res, error.array());
+      return this.apiRes.validationErrorRes(res, error.array());
     }
 
     const { loginWith, phone, email, password, name } = req.body;
@@ -72,7 +72,7 @@ class LoginController {
             return next(error);
           } else {
             // for testing purpose without otp send
-            return this.apiResponse.successResponseWithData(
+            return this.apiRes.successResData(
               res,
               "Success Sent OTP",
               {
@@ -91,13 +91,13 @@ class LoginController {
     const error = validationResult(req);
 
     if (!error.isEmpty()) {
-      return this.apiResponse.validationErrorResponse(res, error.array());
+      return this.apiRes.validationErrorRes(res, error.array());
     }
     this.otpServices.verifyOtp(req.body, (error: any, result: any) => {
       if (error) {
-        return this.apiResponse.unauthorizedResponse(res, error);
+        return this.apiRes.unauthorizedRes(res, error);
       } else {
-        return this.apiResponse.successResponse(res, "OTP verify");
+        return this.apiRes.successRes(res, "OTP verify");
       }
     });
   };
@@ -106,7 +106,7 @@ class LoginController {
     const error = validationResult(req);
 
     if (!error.isEmpty()) {
-      return this.apiResponse.validationErrorResponse(res, error.array());
+      return this.apiRes.validationErrorRes(res, error.array());
     }
     const { loginWith, email, phone } = req.body;
     var ck: any = [];
@@ -118,7 +118,7 @@ class LoginController {
     
     User.find({ $or: ck }).then((data: any) => {
       if (data.length > 0) {
-        this.apiResponse.successResponseWithData(
+        this.apiRes.successResData(
           res,
           "User is already signup",
           {
@@ -126,7 +126,7 @@ class LoginController {
           }
         );
       } else {
-        this.apiResponse.successResponseWithData(res, "User not found", {
+        this.apiRes.successResData(res, "User not found", {
           userId: "new",
         });
       }
@@ -138,7 +138,7 @@ class LoginController {
     const error = validationResult(req);
 
     if (!error.isEmpty()) {
-      return this.apiResponse.validationErrorResponse(res, error.array());
+      return this.apiRes.validationErrorRes(res, error.array());
     }
 
     const { userId, password } = req.body;
@@ -146,7 +146,7 @@ class LoginController {
     User.findOne({ userId: userId }).then((data: any) => {
       if (data) {
         if (data.loginWith == "google" || data.loginWith == "facebook") {
-          return this.apiResponse.successResponseWithData(
+          return this.apiRes.successResData(
             res,
             "Login Successfully",
             {
@@ -156,7 +156,7 @@ class LoginController {
         } else {
           bcrypt.compare(password, data.password, (err: any, result: any) => {
             if (err) {
-              return this.apiResponse.unauthorizedResponse(
+              return this.apiRes.unauthorizedRes(
                 res,
                 "Hash compare error"
               );
@@ -165,13 +165,13 @@ class LoginController {
                 userId: userId,
                 loginWith: data.loginWith,
               });
-              return this.apiResponse.successResponseWithData(
+              return this.apiRes.successResData(
                 res,
                 "Login Successfully",
                 { token: token, user: data }
               );
             } else {
-              return this.apiResponse.unauthorizedResponse(
+              return this.apiRes.unauthorizedRes(
                 res,
                 "Invalid password"
               );
@@ -179,7 +179,7 @@ class LoginController {
           });
         }
       } else {
-        this.apiResponse.notFoundResponse(res, "User not found");
+        this.apiRes.notFoundRes(res, "User not found");
       }
     });
   };
@@ -188,7 +188,7 @@ class LoginController {
     const error = validationResult(req);
 
     if (!error.isEmpty()) {
-      return this.apiResponse.validationErrorResponse(res, error.array());
+      return this.apiRes.validationErrorRes(res, error.array());
     }
 
     const { userId, loginWith, password } = req.body;
@@ -201,9 +201,9 @@ class LoginController {
         password: password,
       }).then((data: any) => {
         if (data.length > 0) {
-          this.apiResponse.successResponseWithData(res, "Valid User", data);
+          this.apiRes.successResData(res, "Valid User", data);
         } else {
-          this.apiResponse.unauthorizedResponse(
+          this.apiRes.unauthorizedRes(
             res,
             "Invalid user Credentials"
           );
@@ -216,7 +216,7 @@ class LoginController {
   //   const error = validationResult(req);
 
   //   if (!error.isEmpty()) {
-  //     return this.apiResponse.validationErrorResponse(res, error.array());
+  //     return this.apiRes.validationErrorRes(res, error.array());
   //   }
 
   //   const { userId, loginWith, password } = req.body;
@@ -231,9 +231,9 @@ class LoginController {
   //       })
   //       .then((data) => {
   //         if (data.length > 0) {
-  //           this.apiResponse.successResponseWithData(res, "Valid User", data);
+  //           this.apiRes.successResData(res, "Valid User", data);
   //         } else {
-  //           this.apiResponse.unauthorizedResponse(res, "Invalid user Credentials");
+  //           this.apiRes.unauthorizedRes(res, "Invalid user Credentials");
   //         }
   //       });
   //   }

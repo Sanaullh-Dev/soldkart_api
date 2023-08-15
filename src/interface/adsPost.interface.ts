@@ -11,4 +11,12 @@ export interface AdsPost {
     brandId: string;
     additionalDetails: {};
     isActive: Boolean;
+    isSoldOut: Boolean;
+    isDeleted: Boolean;
+    likes: [
+        { uid : string }
+    ],
+    views: [
+        { uid : string }
+    ],
 }

@@ -71,13 +71,13 @@ class App {
 
     this.express.use((error: any, req: Request, res: Response) => {
       if (error.name == "UnauthorizedError") {
-        return this.apiResponse.unauthorizedResponse(res, error.message);
+        return this.apiResponse.unauthorizedRes(res, error.message);
       }
     }); 
 
     // throw 404 if URL not found
     this.express.all("*", (req: Request, res: Response) => {
-      return this.apiResponse.notFoundResponse(res, "Page not found");
+      return this.apiResponse.notFoundRes(res, "Page not found");
     });
   }
 }

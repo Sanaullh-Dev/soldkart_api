@@ -30,6 +30,25 @@ class AdsPostRoute {
       "/getPost",
       this.controller.getPost
     );
+
+    this.express.post(
+      "/getPostByUser",
+      this.validator.getPostByUserId,
+      this.controller.getPostByUserId
+    );
+
+    this.express.post(
+      "/addViewAction",
+      this.validator.addUserReactionValidation,
+      this.controller.addViewReaction
+    );
+
+    this.express.post(
+      "/addLikeAction",
+      this.validator.addUserReactionValidation,
+      this.controller.addLikeAction
+    );
+
   }
 }
 

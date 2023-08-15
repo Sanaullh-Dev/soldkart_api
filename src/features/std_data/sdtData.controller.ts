@@ -9,7 +9,7 @@ import Brand from "../../schema/brand.schema";
 import AdditionalDetails from "../../schema/additionalDetails.schema";
 
 class StdController {
-  public apiResponse = new ResponseService();
+  public apiRes = new ResponseService();
 
   public addCategory = async (
     req: Request,
@@ -20,7 +20,7 @@ class StdController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
       const { name } = req.body;
 
@@ -29,13 +29,13 @@ class StdController {
       })
         .save()
         .then((result) => {
-          return this.apiResponse.successResponse(
+          return this.apiRes.successRes(
             res,
             "New Category Added successfully"
           );
         })
         .catch((error) => {
-          return this.apiResponse.errorResponse(res, error);
+          return this.apiRes.errorResponse(res, error);
         });
     } catch (error) {}
   };
@@ -49,7 +49,7 @@ class StdController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
 
       const { id } = req.body;
@@ -57,8 +57,8 @@ class StdController {
 
       CategorySchema.find(filter).then((data) => {
         data.length > 0
-          ? this.apiResponse.successResponseWithData(res, "Main Category", data)
-          : this.apiResponse.notFoundResponse(res, "Category Not Found");
+          ? this.apiRes.successResData(res, "Main Category", data)
+          : this.apiRes.notFoundRes(res, "Category Not Found");
       });
     } catch (error) {
       next(error);
@@ -74,7 +74,7 @@ class StdController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
 
       const { name, categoryId } = req.body;
@@ -87,13 +87,13 @@ class StdController {
       subCategory
         .save()
         .then((result) => {
-          return this.apiResponse.successResponse(
+          return this.apiRes.successRes(
             res,
             "New Sub-Category Added successfully"
           );
         })
         .catch((error) => {
-          return this.apiResponse.errorResponse(res, error);
+          return this.apiRes.errorResponse(res, error);
         });
     } catch (error) {
       next(error);
@@ -105,7 +105,7 @@ class StdController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
 
       const { mainCatId, subCateId } = req.body;
@@ -121,8 +121,8 @@ class StdController {
 
       SubCategory.find(filter).then((data) =>
         data
-          ? this.apiResponse.successResponseWithData(res, "Sub Category", data)
-          : this.apiResponse.notFoundResponse(res, "Sub Category Not Found")
+          ? this.apiRes.successResData(res, "Sub Category", data)
+          : this.apiRes.notFoundRes(res, "Sub Category Not Found")
       );
     } catch (error) {
       next(error);
@@ -133,8 +133,8 @@ class StdController {
     try {
       Locations.aggregate([{ $project: { name: 1 } }]).then((data) =>
         data
-          ? this.apiResponse.successResponseWithData(res, "States", data)
-          : this.apiResponse.notFoundResponse(res, "State Not Found")
+          ? this.apiRes.successResData(res, "States", data)
+          : this.apiRes.notFoundRes(res, "State Not Found")
       );
     } catch (error) {
       next(error);
@@ -146,15 +146,15 @@ class StdController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
 
       const { stateId } = req.body;
 
       Locations.find({ _id: stateId }, { name: 1, districts: 1 }).then((data) =>
         data
-          ? this.apiResponse.successResponseWithData(res, "Districts", data)
-          : this.apiResponse.notFoundResponse(res, "Districts Not Found")
+          ? this.apiRes.successResData(res, "Districts", data)
+          : this.apiRes.notFoundRes(res, "Districts Not Found")
       );
     } catch (error) {
       next(error);
@@ -166,19 +166,19 @@ class StdController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
 
       const { stateId } = req.body;
 
       Locations.findOne({ _id: stateId }, { name: 1, cities: 1 }).then((data) =>
         data
-          ? this.apiResponse.successResponseWithData(
+          ? this.apiRes.successResData(
               res,
               "Cities List",
               data.cities
             )
-          : this.apiResponse.notFoundResponse(res, "Cities List Not Found")
+          : this.apiRes.notFoundRes(res, "Cities List Not Found")
       );
     } catch (error) {
       next(error);
@@ -190,7 +190,7 @@ class StdController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
       const { mainCatId, id } = req.body;
 
@@ -204,12 +204,12 @@ class StdController {
       }
       Brand.find(filter, { name: 1 }).then((data) =>
         data
-          ? this.apiResponse.successResponseWithData(
+          ? this.apiRes.successResData(
               res,
               "Brand Name list",
               data
             )
-          : this.apiResponse.notFoundResponse(res, "Brand Name Not Found")
+          : this.apiRes.notFoundRes(res, "Brand Name Not Found")
       );
     } catch (error) {
       next(error);
@@ -225,7 +225,7 @@ class StdController {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
-        return this.apiResponse.validationErrorResponse(res, error.array());
+        return this.apiRes.validationErrorRes(res, error.array());
       }
       const { mainCatId, subCatId } = req.body;
 
@@ -236,12 +236,12 @@ class StdController {
 
       AdditionalDetails.findOne(filter).then((data) =>
         data
-          ? this.apiResponse.successResponseWithData(
+          ? this.apiRes.successResData(
               res,
               "Additional Details",
               data
             )
-          : this.apiResponse.notFoundResponse(
+          : this.apiRes.notFoundRes(
               res,
               "Additional Details Not Found"
             )

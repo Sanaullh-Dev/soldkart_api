@@ -16,13 +16,13 @@ class UserAuth {
       const theToken = req.headers.authorization.split("")[1];
       jwt.verify(theToken, process.env.JWT_KEY, (err: any, user: any) => {
         if (err) {
-          return this.apiResponse.unauthorizedResponse(res, "Invalid Token provide");
+          return this.apiResponse.unauthorizedRes(res, "Invalid Token provide");
         }
         req.body.userAuthId = user;
         next();
       });
     }
-    this.apiResponse.validationErrorResponse(res, [{
+    this.apiResponse.validationErrorRes(res, [{
       message: "Auth header not provided",
     }]);
   };
