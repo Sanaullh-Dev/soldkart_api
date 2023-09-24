@@ -1,12 +1,13 @@
 const { check } = require("express-validator");
-const apiResponse = require("../../services/responseService");
+import ResponseService from "../../services/response.service";
 import { NextFunction, Request, Response } from "express";
-import RxgExpress from "../../utility/rxgExpress";
+import RxgExpress from "../../utils/rxgExpress.utils";
 
 const rxgExpress = new RxgExpress();
 
 class LoginValidator {
   public rxgExpress = new RxgExpress();
+  public apiResponse = new ResponseService();
 
   public signUpValidation = [
     check("name", "User Name is Empty").not().isEmpty(),
@@ -25,7 +26,7 @@ class LoginValidator {
       return true;
     }),
     check("email").custom((value: string, { req }: { req: Request }) => {
-      if (req.body.loginWith === "email" && !value) {
+      if ((req.body.loginWith === "email" || req.body.loginWith === "google")  && !value) {
         throw new Error("Email address is required when logging in with Email.");
       }
       if (value && !rxgExpress.vailEmail(value)) {
@@ -51,16 +52,16 @@ class LoginValidator {
 
     if (loginWith == "phone") {
       if (phone.length != 10 || !this.rxgExpress.numberOnly(phone)) {
-        return apiResponse.ErrorResponse(
+        return this.apiResponse.errorResponse(
           res,
           "If you have Login with Phone than phone valid number"
         );
       }
     }
 
-    if (loginWith == "email") {
+    if (loginWith == "email" || loginWith == "google") {
       if (!this.rxgExpress.vailEmail(email)) {
-        return apiResponse.ErrorResponse(
+        return this.apiResponse.errorResponse(
           res,
           "If you have Login with Email than give valid Email address "
         );

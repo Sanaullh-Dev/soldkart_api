@@ -1,9 +1,8 @@
-import { User } from "../interface/user.interface";
+import { UserInterface } from "../interface/user.interface";
 import * as mongoose from "mongoose";
 
 var UserSchema = new mongoose.Schema(
   {
-    _id: mongoose.Schema.Types.ObjectId,
     name: { type: String, require: true },
     about: { type: String, require: true, default: "" },
     address: { type: String, require: true, default: "" },
@@ -26,4 +25,4 @@ var UserSchema = new mongoose.Schema(
 // UserSchema.virtual("fullName").get(function () {
 //   return this.firstName + " " + this.lastName;
 // });
-export default mongoose.model<User & mongoose.Document>("User", UserSchema);
+export default mongoose.model<UserInterface & mongoose.Document>("User", UserSchema);

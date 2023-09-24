@@ -40,6 +40,14 @@ class LoginRoute {
     );
 
     this.router.post(
+      "/signUpWithGoogle",
+      this.validator.signUpValidation,
+      this.validator.customSignUpValidation,
+      this.controller.userSignUpWithGoogle
+    );
+    
+
+    this.router.post(
       "/isRegistered",
       this.validator.loginValidation,
       this.controller.isRegistered

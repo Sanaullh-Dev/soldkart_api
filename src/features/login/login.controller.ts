@@ -1,10 +1,11 @@
 import { NextFunction, Request, Response } from "express";
-import ResponseService from "../../services/responseService";
+import ResponseService from "../../services/response.service";
 import User from "../../schema/user.schema";
 import OTPServices from "./login.services";
 import UserAuth from "../../services/userAuth.service";
 const { validationResult } = require("express-validator");
 import * as bcrypt from "bcrypt";
+import { UserInterface } from "../../interface/user.interface";
 
 class LoginController {
   public apiRes = new ResponseService();
@@ -48,6 +49,45 @@ class LoginController {
             { user: result, token: token }
           );
         });
+      });
+    } catch (error) {
+      this.apiRes.errorResponse(res, "Something Wrong in Sign Up");
+    }
+  };
+
+   // for User Register With google Account
+   public userSignUpWithGoogle = async (
+    req: Request,
+    res: Response
+  ) => {
+    try {
+      const error = validationResult(req);
+
+      if (!error.isEmpty()) {
+        return this.apiRes.validationErrorRes(res, error.array());
+      }
+
+      const { loginWith, phone, email, name, profileImage } = req.body;
+      
+      var user = new User({
+        userId: email,
+        name: name,
+        phone: phone ?? null,
+        email: email,
+        profileImage : profileImage,
+        loginWith: loginWith,
+      });
+
+      user.save().then((result: any) => {
+        var token = this.userAuth.createToken({
+          userId: result.userId,
+          loginWith: result.loginWith,
+        });
+        return this.apiRes.successResData(
+          res,
+          "New user register successfully",
+          { user: result, token: token }
+        );
       });
     } catch (error) {
       this.apiRes.errorResponse(res, "Something Wrong in Sign Up");
@@ -112,19 +152,27 @@ class LoginController {
     var ck: any = [];
     if (loginWith == "phone") {
       ck = [{ phone: phone }];
-    } else if (loginWith == "email") {
+    } else if (loginWith == "email" || loginWith == "google") {
       ck = [{ email: email }];
     }
     
-    User.find({ $or: ck }).then((data: any) => {
-      if (data.length > 0) {
+    User.findOne({ $or: ck }).then((userData: UserInterface) => {
+      if(userData){
+        if (userData.loginWith === "google") {       
+          var token = this.userAuth.createToken({
+            userId: userData.userId,
+            loginWith: userData.loginWith,
+          });
+          return this.apiRes.successResData(
+            res,
+            "Login Successfully",
+            { token: token, user: userData }
+          );
+        }
         this.apiRes.successResData(
-          res,
-          "User is already signup",
-          {
-            userId: data[0].userId,
-          }
+          res, "User is already signup", { userId: userData.userId}
         );
+
       } else {
         this.apiRes.successResData(res, "User not found", {
           userId: "new",
@@ -147,11 +195,7 @@ class LoginController {
       if (data) {
         if (data.loginWith == "google" || data.loginWith == "facebook") {
           return this.apiRes.successResData(
-            res,
-            "Login Successfully",
-            {
-              user: data,
-            }
+            res, "Login Successfully", { user: data } 
           );
         } else {
           bcrypt.compare(password, data.password, (err: any, result: any) => {
@@ -209,6 +253,9 @@ class LoginController {
           );
         }
       });
+    }
+    if(loginWith === "google"){
+      // TODO : check vaild for google account
     }
   };
 

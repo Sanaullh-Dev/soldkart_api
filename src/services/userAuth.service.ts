@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import ResponseService from "./responseService";
+import ResponseService from "./response.service";
 const jwt = require("jsonwebtoken");
 
 class UserAuth {

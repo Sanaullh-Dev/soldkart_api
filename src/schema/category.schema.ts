@@ -5,7 +5,8 @@ var CategorySchema = new mongoose.Schema({
     _id:mongoose.Schema.Types.ObjectId,
     name : { type : String, require: true},
     imageUrl: { type : String, default: "" },
-    isActive: { type : Boolean, default: true}
+    isActive: { type : Boolean, default: true},
+    orderNo : { type : Number, require: true},
 },{ timestamps: true });
 
 export default mongoose.model<Category & mongoose.Document>("Category", CategorySchema);

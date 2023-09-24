@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import mongoose from "mongoose";
 import CategorySchema from "../../schema/category.schema";
-import ResponseService from "../../services/responseService";
+import ResponseService from "../../services/response.service";
 const { validationResult } = require("express-validator");
 import SubCategory from "../../schema/subCategory.schema";
 import Locations from "../../schema/locations.schema";
@@ -29,10 +29,7 @@ class StdController {
       })
         .save()
         .then((result) => {
-          return this.apiRes.successRes(
-            res,
-            "New Category Added successfully"
-          );
+          return this.apiRes.successRes(res, "New Category Added successfully");
         })
         .catch((error) => {
           return this.apiRes.errorResponse(res, error);
@@ -51,11 +48,67 @@ class StdController {
       if (!error.isEmpty()) {
         return this.apiRes.validationErrorRes(res, error.array());
       }
+      // const { id } = req.body;
+      // const filter = id ? { _id: id } : {};
 
-      const { id } = req.body;
-      const filter = id ? { _id: id } : {};
-
-      CategorySchema.find(filter).then((data) => {
+      CategorySchema.aggregate([
+        {
+          $lookup: {
+            from: "subcategories",
+            localField: "_id",
+            foreignField: "mainCatId",
+            as: "subCate",
+          },
+        },
+        { $unwind: "$subCate" },
+        {
+          $lookup: {
+            from: "categories",
+            localField: "subCate.mainCatId",
+            foreignField: "_id",
+            as: "manCat"
+          }
+        },
+        { $unwind: "$manCat"},
+        {
+          $project: {
+            "manCat.imageUrl": 0,
+            "manCat.isActive": 0
+          }
+        }, 
+        {
+          $group: {
+            _id: "$_id",
+            name: { $first: "$name" },
+            mainCatId: { $first: "$_id" },
+            imageUrl: { $first: "$imageUrl" },
+            isActive: { $first: "$isActive" },
+            orderNo: { $first: "$orderNo" },
+            subCate: {
+              $push: {
+                _id: "$subCate._id",
+                name: "$subCate.name",
+                mainCatId: "$subCate.mainCatId",
+                isActive: "$subCate.isActive",
+                manCatName: "$manCat.name"
+              }
+            }
+          }
+        },
+        { $sort : { "orderNo" : 1 } }
+      
+        // {
+        //   $project: {
+        //     _id: 1,
+        //     name: 1,
+        //     imageUrl: 1,
+        //     isActive: 1,
+        //     subCate: {
+        //       $ifNull: ["$subCate", []],
+        //     },
+        //   },
+        // },
+      ]).then((data) => {
         data.length > 0
           ? this.apiRes.successResData(res, "Main Category", data)
           : this.apiRes.notFoundRes(res, "Category Not Found");
@@ -173,11 +226,7 @@ class StdController {
 
       Locations.findOne({ _id: stateId }, { name: 1, cities: 1 }).then((data) =>
         data
-          ? this.apiRes.successResData(
-              res,
-              "Cities List",
-              data.cities
-            )
+          ? this.apiRes.successResData(res, "Cities List", data.cities)
           : this.apiRes.notFoundRes(res, "Cities List Not Found")
       );
     } catch (error) {
@@ -192,23 +241,23 @@ class StdController {
       if (!error.isEmpty()) {
         return this.apiRes.validationErrorRes(res, error.array());
       }
-      const { mainCatId, id } = req.body;
+      const { mainCatId, id, mainCatIdList } = req.body;
 
       let filter: any = {};
+      if (id) {
+        filter._id = new mongoose.Types.ObjectId(id);
+      } 
 
       if (mainCatId) {
         filter.mainCatId = new mongoose.Types.ObjectId(mainCatId);
-      }
-      if (id) {
-        filter._id = new mongoose.Types.ObjectId(id);
-      }
-      Brand.find(filter, { name: 1 }).then((data) =>
+      } else if(mainCatIdList){
+        filter.mainCatId = { "$in" : mainCatIdList };
+      }      
+      Brand.find(filter, {name : 1})
+      .populate("mainCatId", "name")
+      .then((data) =>
         data
-          ? this.apiRes.successResData(
-              res,
-              "Brand Name list",
-              data
-            )
+          ? this.apiRes.successResData(res, "Brand Name list", data)
           : this.apiRes.notFoundRes(res, "Brand Name Not Found")
       );
     } catch (error) {
@@ -236,15 +285,8 @@ class StdController {
 
       AdditionalDetails.findOne(filter).then((data) =>
         data
-          ? this.apiRes.successResData(
-              res,
-              "Additional Details",
-              data
-            )
-          : this.apiRes.notFoundRes(
-              res,
-              "Additional Details Not Found"
-            )
+          ? this.apiRes.successResData(res, "Additional Details", data)
+          : this.apiRes.notFoundRes(res, "Additional Details Not Found")
       );
     } catch (error) {
       next(error);

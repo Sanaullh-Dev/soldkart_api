@@ -3,7 +3,7 @@ export interface AdsPost {
     uid : string;
     title: string;
     description: string;
-    imageUrl: [];
+    imageUrl?: [];
     price: string;
     location: {};    
     mainCat: string;    

@@ -1,39 +1,44 @@
 import { validationResult } from "express-validator";
 import { NextFunction, Request, Response } from "express";
-import ResponseService from "../../services/responseService";
+import ResponseService from "../../services/response.service";
 import { AdsPost } from "interface/adsPost.interface";
 import AdsPostSchema from "../../schema/adsPost.schema";
 import mongoose from "mongoose";
-import HttpException from "../../utility/httpException";
+import HttpException from "../../utils/httpException.utils";
+import { readFile, deleteLocalFiles } from "../../utils/file.utils";
+import { s3UploadFile } from "../../utils/aws.utils";
+import S3UploadService from "../../services/s3Upload.service";
+const fs = require("fs");
 
 class AdsPostController {
   public apiRes = new ResponseService();
   public adsPostSchema = AdsPostSchema;
+  public s3UploadService = new S3UploadService();
 
-  public uploadImages = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<any> => {
-    try {
-      if (req.files.length) {
-        const filesList: any = req.files;
-        const paths = filesList.map((item: any) =>
-          item.path.replace(/\\/g, "\\")
-        );
+  // public uploadImages = async (
+  //   req: Request,
+  //   res: Response,
+  //   next: NextFunction
+  // ): Promise<any> => {
+  //   try {
+  //     if (req.files.length) {
+  //       const filesList: any = req.files;
+  //       const paths = filesList.map((item: any) =>
+  //         item.path.replace(/\\/g, "\\")
+  //       );
 
-        return this.apiRes.successResData(
-          res,
-          "New Post Added successfully",
-          paths
-        );
-      } else {
-        return this.apiRes.errorResponse(res, "No Images uploaded");
-      }
-    } catch (error) {
-      next(error);
-    }
-  };
+  //       return this.apiRes.successResData(
+  //         res,
+  //         "New Post Added successfully",
+  //         paths
+  //       );
+  //     } else {
+  //       return this.apiRes.errorResponse(res, "No Images uploaded");
+  //     }
+  //   } catch (error) {
+  //     next(error);
+  //   }
+  // };
 
   public savePost = async (req: Request, res: Response) => {
     try {
@@ -43,6 +48,7 @@ class AdsPostController {
         return this.apiRes.validationErrorRes(res, error.array());
       }
       const data: AdsPost = req.body;
+      data.imageUrl = [];
 
       var adsPost = new AdsPostSchema({
         ...data,
@@ -57,6 +63,57 @@ class AdsPostController {
       );
     } catch (error) {
       return this.apiRes.catchError(res);
+    }
+  };
+
+  public uploadPostImages = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<any> => {
+    var filesPath: any = [];
+
+    try {
+      const files: any = req.files;
+      const postId = req.body.postId;
+      let s3Urls: any = [];
+
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        var filePath = file.destination + "\\" + file.filename;
+        const bufferData = readFile(filePath);
+        const response = await s3UploadFile(
+          `postImage/${postId}/${index + 1}__${file.originalname}`,
+          file.mimetype,
+          bufferData
+        );
+        if (response !== "") {
+          s3Urls.push(response);
+        } else {
+          break;
+        }
+        filesPath.push(filePath);
+      }
+
+      if (files.length === s3Urls.length) {
+        var postData = await AdsPostSchema.findByIdAndUpdate(
+          postId,
+          { imageUrl: s3Urls },
+          { new: true }
+        );
+
+        return this.apiRes.successResData(
+          res,
+          "New Post Added successfully",
+          postData
+        );
+      } else {
+        res.status(500).send("Something went wrong Uploaded!");
+      }
+    } catch (error) {
+      next(error);
+    } finally {
+      deleteLocalFiles(filesPath);
     }
   };
 
@@ -82,31 +139,47 @@ class AdsPostController {
     }
   };
 
-  public getPostByUserId = async (
-    req: Request,
-    res: Response
-  ) => {
+  public getPostByUserId = async (req: Request, res: Response) => {
     try {
       const error = validationResult(req);
       if (!error.isEmpty()) {
         return this.apiRes.validationErrorRes(res, error.array());
       }
 
-      console.log("🚀 ~ file: adsPost.controller.ts:96 ~ AdsPostController ~ req.body:", req.body)
-      const { uid , type } = req.body;
-      const filter : any = [];
-      
+      const { uid, type, mainCats, subCats } = req.body;
+      const filter: any = [];
+
+      if (mainCats) {
+        filter.push({
+          $match: {
+            mainCatId: {
+              $in: mainCats.map((id: any) => new mongoose.Types.ObjectId(id)),
+            },
+          },
+        });
+      }
+
+      if (subCats) {
+        filter.push({
+          $match: {
+            subCatId: {
+              $in: subCats.map((id: any) => new mongoose.Types.ObjectId(id)),
+            },
+          },
+        });
+      }
+
       // this is for if request for MyAds
-      type === "myads" && 
-      filter.push({ $match: { uid : new mongoose.Types.ObjectId(uid) } });        
-      
+      type === "myads" &&
+        filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
+
       filter.push({
         $lookup: {
           from: "users",
           localField: "uid",
           foreignField: "_id",
           as: "uid",
-        }
+        },
       });
 
       filter.push({
@@ -135,10 +208,13 @@ class AdsPostController {
       });
 
       // this is for if request for favorites only
-      type === "favorites" && filter.push({ $match: { isLike : true } });
-      
+      type === "favorites" && filter.push({ $match: { isLike: true } });
 
       const postList = await this.adsPostSchema.aggregate(filter);
+      console.log(
+        "🚀 ~ file: adsPost.controller.ts:164 ~ AdsPostController ~ postList:",
+        postList.length
+      );
 
       return this.apiRes.successResData(
         res,
@@ -182,15 +258,14 @@ class AdsPostController {
 
       const { uid, id, status } = req.body;
       const data = status
-      ? { $addToSet: { likes: uid } }
-      : { $pull: { likes: uid } };
-      
+        ? { $addToSet: { likes: uid } }
+        : { $pull: { likes: uid } };
+
       await this.adsPostSchema.findByIdAndUpdate(id, data);
 
       return this.apiRes.successRes(res, "Post List send successfully");
     } catch (error) {}
   };
-
 }
 
 export default AdsPostController;

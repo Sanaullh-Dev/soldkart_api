@@ -3,9 +3,10 @@ import * as cors from "cors";
 import * as mongoose from "mongoose";
 import * as morgan from "morgan";
 import { Request, Response } from "express";
-import ResponseService from "./services/responseService";
+import ResponseService from "./services/response.service";
 import IndexRouteV1 from "./features/index.v1.route";
 import path = require("path");
+import ApiValues from './apiValue';
 
 require("dotenv").config();
 
@@ -14,29 +15,26 @@ class App {
   public port: string | number;
   public env: boolean;
   public apiResponse = new ResponseService();
-  
+  public apiValue = new ApiValues();
 
   constructor() {
     this.express = express();
-    this.port = process.env.PORT || 3033;
+    this.port = this.apiValue.port;
     this.connectToDatabase();
     this.initializeMiddleware();
-    this.routes();  
-   
-
-    // this.initializeRoutes(routes);
+    this.routes();
   }
 
   private async connectToDatabase() {
-    var mongodb_url = process.env.MONGO_URL;
-    const options: any = { useNewUrlParser: true, useUnifiedTopology: true };
-
+    
+    const options: any = { useNewUrlParser: true, useUnifiedTopology: true };    
+    
     await mongoose
-      .connect(mongodb_url, options)
+      .connect(this.apiValue.mongoDbUrl, options)
       .then(() => {
         //don't show the log when it is test
-        if (process.env.NODE_ENV !== "test") {
-          console.log("Connected to %s", mongodb_url);
+        if (process.env.NODE_ENV === "dev") {
+          console.log("Connected to %s", this.apiValue.mongoDbUrl);
           console.log("App is running ... \n");
           console.log("Press CTRL + C to stop the process. \n");
         }

@@ -1,5 +1,4 @@
-const { body, check } = require("express-validator");
-const { numberOnly, vailEmail } = require("../../utility/rxgExpress");
+const { check } = require("express-validator");
 
 class AdsPostValidator {
   //   public getUserDataValidation = [
