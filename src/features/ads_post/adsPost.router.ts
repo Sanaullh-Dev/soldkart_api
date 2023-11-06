@@ -1,7 +1,6 @@
 import * as express from "express";
 import AdsPostValidator from "./adsPost.validator";
 import AdsPostController from "./adsPost.controller";
-const adUpload = require("../../services/upload_ads_images");
 import { upload } from "../../utils/file.utils";
 
 class AdsPostRoute {
@@ -32,6 +31,12 @@ class AdsPostRoute {
       "/savePost",
       this.validator.savePost,
       this.controller.savePost
+    );
+
+    this.express.patch(
+      "/updatePost",
+      // this.validator.savePost,
+      this.controller.updatePost
     );
 
     this.express.post(

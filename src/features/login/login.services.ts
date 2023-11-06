@@ -1,46 +1,41 @@
 const otpGenerator = require("otp-generator");
-// const { crypto } = require("crypto");
 import * as CryptoJS from "crypto-js";
-const otp_key = process.env.OTP_KEY;
-import { NextFunction, Request, Response } from "express";
+import * as dotenv from "dotenv";
+dotenv.config();
+class LoginServices {
 
-// for SMS
-
-class OTPServices {
-  public createOtp(phone: number, next: any): any {
-    const otp = otpGenerator.generate(4, {
-      upperCaseAlphabets: false,
-      specialChars: false,
-      lowerCaseAlphabets: false,
-    });
-
-    const expires = Date.now() + 5 * 60 * 1000;
-
-    const data = {
-      phone: phone,
-      otp: otp,
-      expired: expires,
-    };
-
-    const hash = CryptoJS.AES.encrypt(JSON.stringify(data), otp_key).toString();
-    console.log(`Your OTP is ${otp} and phone ${phone}`);
-    next(null, null, hash);
-
-    // sendOTP(params, otp, (err, res) => {
-    //   if (err) {
-    //     return next(error, null, null);
-    //   } else {
-    //     console.log("Success OTP");
-    //     return next(null, res, fulHash);
-    //   }
-    // });
+  public otpKey: string = process.env.OTP_KEY;
+  
+  public createOtp(phone: number, callback: any): any {
+    try {
+      const otp = otpGenerator.generate(4, {
+        digits : true,
+        upperCaseAlphabets: false,
+        specialChars: false,
+        owerCaseAlphabets: false,
+        lowerCaseAlphabets : false,
+      });
+      
+      const expires = Date.now() + 5 * 60 * 1000;
+      const data = JSON.stringify({
+        phone: phone,
+        otp: otp,
+        expired: expires,
+      });
+      
+      const hash = CryptoJS.AES.encrypt(data, this.otpKey).toString();
+      callback({ status : true, otp , hash});
+      
+    } catch (error) {
+      callback({ status : false, error});      
+    }
   }
 
   public verifyOtp(params: any, callback: any): any {
     try {
       // console.log(params);
       let hash = params.hash;
-      var bytes = CryptoJS.AES.decrypt(hash, otp_key);
+      var bytes = CryptoJS.AES.decrypt(hash, this.otpKey);
       var decData = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
 
       const { phone, otp, expires } = decData;
@@ -52,7 +47,7 @@ class OTPServices {
 
       const newHash = CryptoJS.AES.encrypt(
         JSON.stringify(data),
-        otp_key
+        this.otpKey
       ).toString();
 
       if (newHash == hash) {
@@ -87,4 +82,4 @@ class OTPServices {
   // }
 }
 
-export default OTPServices;
+export default LoginServices;

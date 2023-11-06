@@ -49,9 +49,10 @@ class LoginValidator {
     next: NextFunction
   ) => {
     const { loginWith, phone, email } = req.body;
+    const phoneStr = phone.toString();
 
     if (loginWith == "phone") {
-      if (phone.length != 10 || !this.rxgExpress.numberOnly(phone)) {
+      if (phoneStr.length != 10 || !this.rxgExpress.numberOnly(phoneStr)) {
         return this.apiResponse.errorResponse(
           res,
           "If you have Login with Phone than phone valid number"

@@ -21,7 +21,7 @@ class LoginRoute {
 
     this.router.post(
       "/sendOTP",
-      this.validator.loginValidation,
+      // this.validator.loginValidation,
       this.validator.customSignUpValidation,
       this.controller.sendOTP
     );

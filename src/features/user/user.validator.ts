@@ -5,6 +5,13 @@ class UserValidator {
   public getUserDataValidation = [
     check("id", "User id is Empty").not().isEmpty(),
   ];
+
+  public savePost = [
+    check("id", "User id is Empty").not().isEmpty(),
+    check("name", "Name is Required").not().isEmpty(),    
+  ];
+
+
 }
 
 export default UserValidator;

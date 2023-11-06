@@ -1,15 +1,23 @@
-import { NextFunction, Request, Response } from "express";
-import ResponseService from "../../services/response.service";
-import User from "../../schema/user.schema";
-import OTPServices from "./login.services";
-import UserAuth from "../../services/userAuth.service";
 const { validationResult } = require("express-validator");
 import * as bcrypt from "bcrypt";
+import { NextFunction, Request, Response } from "express";
+
+// services import
+import ResponseService from "../../services/response.service";
+import OTPServices from "./login.services";
+import UserAuth from "../../services/userAuth.service";
+import SmsServices from "../../services/sms.service";
+
+//Schema import
+import User from "../../schema/user.schema";
+
+// interface import
 import { UserInterface } from "../../interface/user.interface";
 
 class LoginController {
   public apiRes = new ResponseService();
   public otpServices = new OTPServices();
+  public smsServices = new SmsServices();
   public userAuth = new UserAuth();
   
   // for User Register
@@ -95,30 +103,23 @@ class LoginController {
   };
 
   public sendOTP = (req: Request, res: Response, next: NextFunction) => {
-    console.log("🚀 ~ file: login.controller.ts:58 ~ LoginController ~ req:", req)
     const error = validationResult(req);
-
     if (!error.isEmpty()) {
-      return this.apiRes.validationErrorRes(res, error.array());
-    }
+      return this.apiRes.validationErrorRes(res, error.array());    }
 
     const { loginWith, phone, email, password, name } = req.body;
 
     if (loginWith === "phone") {
-      this.otpServices.createOtp(
-        req.body,
-        (error: any, result: any, hashCode: any) => {
-          if (error) {
-            return next(error);
-          } else {
-            // for testing purpose without otp send
+      this.otpServices.createOtp(phone, async (callback: any) => {
+          console.log("🚀 ~ file: login.controller.ts:119 ~ LoginController ~ callback:", callback)
+          if (callback.status) {
+            const smsRes = await this.smsServices.sendOtpSMS(callback.otp, phone);            
+            console.log("🚀 ~ file: login.controller.ts:124 ~ LoginController ~ smsRes:", smsRes)
             return this.apiRes.successResData(
-              res,
-              "Success Sent OTP",
-              {
-                hash: hashCode,
-              }
-            );
+              res, "Success Sent OTP", { hash : callback.hash }
+            );            
+          } else {
+            return next(callback.error);            
           }
         }
       );

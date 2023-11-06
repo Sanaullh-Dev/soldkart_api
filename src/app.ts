@@ -7,8 +7,8 @@ import ResponseService from "./services/response.service";
 import IndexRouteV1 from "./features/index.v1.route";
 import path = require("path");
 import ApiValues from './apiValue';
-
-require("dotenv").config();
+import * as dotenv from "dotenv";
+dotenv.config({path: '.env'});
 
 class App {
   public express: express.Application;
@@ -23,11 +23,12 @@ class App {
     this.connectToDatabase();
     this.initializeMiddleware();
     this.routes();
+   
   }
 
   private async connectToDatabase() {
     
-    const options: any = { useNewUrlParser: true, useUnifiedTopology: true };    
+    const options: any = { useNewUrlParser: true, useUnifiedTopology: true };       
     
     await mongoose
       .connect(this.apiValue.mongoDbUrl, options)

@@ -8,12 +8,16 @@ import HttpException from "../../utils/httpException.utils";
 import { readFile, deleteLocalFiles } from "../../utils/file.utils";
 import { s3UploadFile } from "../../utils/aws.utils";
 import S3UploadService from "../../services/s3Upload.service";
+import AdsPostService from "./adsPost.servie";
+import ApiValues from "../../apiValue";
 const fs = require("fs");
 
 class AdsPostController {
   public apiRes = new ResponseService();
   public adsPostSchema = AdsPostSchema;
   public s3UploadService = new S3UploadService();
+  public adsPostService = new AdsPostService();
+  public apiValue = new ApiValues();
 
   // public uploadImages = async (
   //   req: Request,
@@ -66,6 +70,28 @@ class AdsPostController {
     }
   };
 
+  public updatePost = async (req: Request, res: Response) => {
+    try {
+      const error = validationResult(req);
+
+      if (!error.isEmpty()) {
+        return this.apiRes.validationErrorRes(res, error.array());
+      }
+      const adsData: AdsPost = req.body.data;
+      const { uid, type, mainCats, subCats } = req.body.filter
+
+      await AdsPostSchema.findByIdAndUpdate(adsData._id, adsData);
+      
+      const newData = await this.adsPostService
+        .getPostByUserId(uid, type, mainCats, subCats);
+
+      return this.apiRes.successResData(res, "Update successfully", newData);
+    
+    } catch (error) {
+      return this.apiRes.catchError(res);
+    }
+  };
+
   public uploadPostImages = async (
     req: Request,
     res: Response,
@@ -83,7 +109,7 @@ class AdsPostController {
         var filePath = file.destination + "\\" + file.filename;
         const bufferData = readFile(filePath);
         const response = await s3UploadFile(
-          `postImage/${postId}/${index + 1}__${file.originalname}`,
+          `${this.apiValue.currentEnv}/postImage/${postId}/${index + 1}__${file.originalname}`,
           file.mimetype,
           bufferData
         );
@@ -147,74 +173,75 @@ class AdsPostController {
       }
 
       const { uid, type, mainCats, subCats } = req.body;
-      const filter: any = [];
+      const postList = await this.adsPostService.getPostByUserId(
+        uid, type, mainCats, subCats);
 
-      if (mainCats) {
-        filter.push({
-          $match: {
-            mainCatId: {
-              $in: mainCats.map((id: any) => new mongoose.Types.ObjectId(id)),
-            },
-          },
-        });
-      }
+      // const filter: any = [];
 
-      if (subCats) {
-        filter.push({
-          $match: {
-            subCatId: {
-              $in: subCats.map((id: any) => new mongoose.Types.ObjectId(id)),
-            },
-          },
-        });
-      }
+      // if (mainCats) {
+      //   filter.push({
+      //     $match: {
+      //       mainCatId: {
+      //         $in: mainCats.map((id: any) => new mongoose.Types.ObjectId(id)),
+      //       },
+      //     },
+      //   });
+      // }
 
-      // this is for if request for MyAds
-      type === "myads" &&
-        filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
+      // if (subCats) {
+      //   filter.push({
+      //     $match: {
+      //       subCatId: {
+      //         $in: subCats.map((id: any) => new mongoose.Types.ObjectId(id)),
+      //       },
+      //     },
+      //   });
+      // }
 
-      filter.push({
-        $lookup: {
-          from: "users",
-          localField: "uid",
-          foreignField: "_id",
-          as: "uid",
-        },
-      });
+      // // this is for if request for MyAds
+      // type === "myads" &&
+      //   filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
 
-      filter.push({
-        $project: {
-          title: 1,
-          userInfo: {
-            _id: { $arrayElemAt: ["$uid._id", 0] },
-            name: { $arrayElemAt: ["$uid.name", 0] },
-            profileImage: { $arrayElemAt: ["$uid.profileImage", 0] },
-            status: { $arrayElemAt: ["$uid.status", 0] },
-          },
-          description: 1,
-          imageUrl: 1,
-          price: 1,
-          location: 1,
-          additionalDetails: 1,
-          views: { $size: "$views" },
-          isLike: {
-            $in: [new mongoose.Types.ObjectId(uid), "$likes"],
-          },
-          createdAt: 1,
-          updatedAt: 1,
-          isSoldOut: 1,
-          isDeleted: 1,
-        },
-      });
+      // filter.push({
+      //   $lookup: {
+      //     from: "users",
+      //     localField: "uid",
+      //     foreignField: "_id",
+      //     as: "uid",
+      //   },
+      // });
 
-      // this is for if request for favorites only
-      type === "favorites" && filter.push({ $match: { isLike: true } });
+      // filter.push({
+      //   $project: {
+      //     title: 1,
+      //     userInfo: {
+      //       _id: { $arrayElemAt: ["$uid._id", 0] },
+      //       name: { $arrayElemAt: ["$uid.name", 0] },
+      //       profileImage: { $arrayElemAt: ["$uid.profileImage", 0] },
+      //       status: { $arrayElemAt: ["$uid.status", 0] },
+      //     },
+      //     description: 1,
+      //     imageUrl: 1,
+      //     price: 1,
+      //     location: 1,
+      //     brandId: 1,
+      //     additionalDetails: 1,
+      //     isActive: 1,
+      //     views: { $size: "$views" },
+      //     isLike: {
+      //       $in: [new mongoose.Types.ObjectId(uid), "$likes"],
+      //     },
+      //     createdAt: 1,
+      //     updatedAt: 1,
+      //     isSoldOut: 1,
+      //     isDeleted: 1,
+      //   },
+      // });
 
-      const postList = await this.adsPostSchema.aggregate(filter);
-      console.log(
-        "🚀 ~ file: adsPost.controller.ts:164 ~ AdsPostController ~ postList:",
-        postList.length
-      );
+      // // this is for if request for favorites only
+      // type === "favorites" && filter.push({ $match: { isLike: true } });
+
+      // const postList = await this.adsPostSchema.aggregate(filter);
 
       return this.apiRes.successResData(
         res,

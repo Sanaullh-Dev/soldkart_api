@@ -1,5 +1,7 @@
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 const AWS = require("aws-sdk");
+const multer = require("multer");
+const multerS3 = require('multer-s3');
 
 const s3UploadFile = async (
   fileName: string,
@@ -59,4 +61,29 @@ const addFile = async (
   }
 };
 
-export { addFile, s3UploadFile };
+let s3 = new S3Client({
+  region: process.env.AWS_S3_REGION,
+  credentials: {
+    accessKeyId: process.env.AWS_S3_ACCESS_KEY,
+    secretAccessKey: process.env.AWS_S3_ACCESS_KEY_SECRET,
+  },
+});
+
+
+const uploadS3 = multer({
+  storage: multerS3({
+    s3: s3,
+    bucket: process.env.AWS_S3_BUCKET_NAME,
+    metadata: function (req : Request, file : any, cb : any) {
+      cb(null, {fieldName: file.fieldname});
+    },
+    key: function (req : any, file : any, cb : any) {
+      cb(
+        null,
+        `${process.env.NODE_ENV}/postImage/${req.body.userId}/${file.originalname}`
+      )
+    }
+  })
+})
+
+export { addFile, s3UploadFile, uploadS3 };

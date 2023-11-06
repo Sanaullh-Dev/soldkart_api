@@ -36,4 +36,8 @@ const deleteLocalFiles = function (filesPath: Array<string>): any {
   });
 };
 
-export { upload, getImagePath, readFile, deleteLocalFiles };
+const deleteLocalFile = function (filesPath: string): any {
+  fs.unlink(filesPath, (err: any) => {});
+};
+
+export { upload, getImagePath, readFile, deleteLocalFiles, deleteLocalFile };
