@@ -8,7 +8,7 @@ import HttpException from "../../utils/httpException.utils";
 import { readFile, deleteLocalFiles } from "../../utils/file.utils";
 import { s3UploadFile } from "../../utils/aws.utils";
 import S3UploadService from "../../services/s3Upload.service";
-import AdsPostService from "./adsPost.servie";
+import AdsPostService from "./adsPost.services";
 import ApiValues from "../../apiValue";
 const fs = require("fs");
 
