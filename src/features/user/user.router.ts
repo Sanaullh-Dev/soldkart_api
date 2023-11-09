@@ -37,6 +37,14 @@ class UserRoute {
       uploadS3.array("imageUrl", 1),
       this.controller.uploadProfile
     );
+
+    this.express.post(
+      "/addFollowing",
+      this.validator.following,
+      this.validator.savePost,
+      this.userAuth.verifyToken,
+      this.controller.addFollowing
+    );
   }
 }
 

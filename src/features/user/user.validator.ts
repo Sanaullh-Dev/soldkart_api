@@ -11,6 +11,12 @@ class UserValidator {
     check("name", "Name is Required").not().isEmpty(),    
   ];
 
+  public following = [
+    check("userId", "User id is Empty").not().isEmpty(),
+    check("followerUId", "Follower Id is Empty").not().isEmpty(),    
+    check("status", "Status is  required").not().isEmpty(),    
+  ];
+
 
 }
 

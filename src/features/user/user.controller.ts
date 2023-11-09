@@ -2,91 +2,144 @@ import { NextFunction, Request, Response } from "express";
 import ResponseService from "../../services/response.service";
 const { validationResult } = require("express-validator");
 import Users from "../../schema/user.schema";
+import Follower from "../../schema/follower.schema";
 import { UserInterface } from "interface/user.interface";
-import { readFile, deleteLocalFile } from "../../utils/file.utils";
-import { s3UploadFile } from "../../utils/aws.utils";
 import ApiValues from "../../apiValue";
+import UserServices from "./user.services";
+import AdsServices from "../ads_post/adsPost.services";
 
 class UserController {
   public apiRes = new ResponseService();
   public apiValue = new ApiValues();
+  public userServices = new UserServices();
+  public adsServices = new AdsServices();
 
   public getUserData = async (req: Request, res: Response) => {
-    const error = validationResult(req);
+    try {
+      const error = validationResult(req);
 
-    if (!error.isEmpty()) {
-      return this.apiRes.validationErrorRes(res, error.array());
-    }
-    const { id } = req.body;
-
-    Users.findById(id).then((data) => {
-      if (data) {
-        this.apiRes.successResData(
-          res,
-          "User data send successfully",
-          data
-        );
-      } else {
-        this.apiRes.notFoundRes(res, "User not found");
+      if (!error.isEmpty()) {
+        return this.apiRes.validationErrorRes(res, error.array());
       }
-    });
+      const { id } = req.body;
+
+      const userData : any = await Users.findById(id).then((res: any) => res._doc);
+      
+      if(!userData) 
+        return this.apiRes.notFoundRes(res, "User not found");
+
+      const followData = await this.userServices.getFollowData(userData._id);
+      const adsData = await this.adsServices.getPostByUserId(id, "myads", null, null);
+      const retData = { ...userData, ...followData, "adsPosts" : adsData };
+      return this.apiRes.successResData(res, "User data send successfully", retData);
+
+    } catch (error) {
+      this.apiRes.notFoundRes(res, "User not found");
+    }
   };
 
   public saveUserData = async (req: Request, res: Response) => {
-    const error = validationResult(req);
+    try {
+      const error = validationResult(req);
 
-    if (!error.isEmpty()) {
-      return this.apiRes.validationErrorRes(res, error.array());
-    }
-    const { id, name, about, email, phone, profileImage } = req.body;
-    const updateData : any = { name };
-    console.log("🚀 ~ file: user.controller.ts:43 ~ UserController ~ saveUserData= ~ req.body:", req.body);
+      if (!error.isEmpty()) {
+        return this.apiRes.validationErrorRes(res, error.array());
+      }
+      const { id, name, about, email, phone, profileImage } = req.body;
+      const updateData: any = { name };
+      
+      if(about) updateData.about = about;
+      if(email) updateData.email = email;
+      if(phone) updateData.phone = phone;
+      if(profileImage || profileImage === "")
+        updateData.profileImage = profileImage;
 
-    if(about) updateData.about = about;
-    if(email) updateData.email = email;
-    if(phone) updateData.phone = phone;
-    if(profileImage || profileImage === "")
-      updateData.profileImage = profileImage;    
-    
-    const userData : UserInterface = await Users.findByIdAndUpdate(
-      id, { $set: updateData }, {new: true});
-
-    if(userData) {
-      this.apiRes.successResData(
-        res,
-        "User data updated successfully",
-        userData
+      const userData: UserInterface = await Users.findByIdAndUpdate(
+        id, { $set: updateData }, { new: true }
       );
-    }else {
-      this.apiRes.notFoundRes(res, "User not found");
-    }
-    
+
+      if(userData) {
+        return this.apiRes.successResData(
+          res, "User data updated successfully", userData
+        );
+
+      } else {
+        return this.apiRes.notFoundRes(res, "User not found");
+      }
+    } catch (error) {}
   };
 
   public uploadProfile = async (
     req: Request,
     res: Response,
     next: NextFunction
-  ) : Promise<any> => {    
+  ): Promise<any> => {
     try {
       const files: any = req.files;
       const { userId } = req.body;
-      
+
       if (files.length) {
         var userData = await Users.findByIdAndUpdate(
-          userId, { profileImage: files[0].location }, { new: true }
+          userId,
+          { profileImage: files[0].location },
+          { new: true }
         );
-      
+
         return this.apiRes.successResData(
-          res, "Profile Image uploaded successfully", files[0].location 
+          res,
+          "Profile Image uploaded successfully",
+          files[0].location
         );
-        
       } else {
-        res.status(500).send("Something went wrong Uploaded!");        
-      } 
+        return res.status(500).send("Something went wrong Uploaded!");
+      }
     } catch (error) {
       next(error);
-    } 
+    }
   };
+
+  public addFollowing = async (req: Request, res: Response) => {
+    try {
+      const error = validationResult(req);
+
+      if (!error.isEmpty()) {
+        return this.apiRes.validationErrorRes(res, error.array());
+      }
+      const { userId, followerUId, status } = req.body;
+      
+      if(userId == followerUId) 
+        return this.apiRes.notFoundRes(res, "User can't following self profile");
+
+      if(!await this.userServices.getUserData(userId))
+        return this.apiRes.notFoundRes(res, "Following User Id not found");
+
+      if(!await this.userServices.getUserData(followerUId))
+        return this.apiRes.notFoundRes(res, "Follower User Id not found");
+      
+      const findData = await Follower.findOne({userId, followerUId});
+      
+      if(status){
+        if(findData)
+          return this.apiRes.successRes(res, "Already this record added");
+
+        const follower = new Follower({ userId, followerUId });
+        follower.save().then((data: any) => {
+          return this.apiRes.successResData(res, "User successfully following", data);
+        });
+      }
+      else {
+        if(!findData)
+          return this.apiRes.successRes(res, "User Already Un-follow");
+
+        Follower.findByIdAndDelete(findData._id).then(resData => {
+          return this.apiRes.successRes(res, "User successfully Un-follow");
+        });
+        
+      }
+    } catch (error) {
+      return this.apiRes.notFoundRes(res, "Something went wrong");
+    }
+  };
+
 }
 export default UserController;
