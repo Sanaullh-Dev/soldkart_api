@@ -9,8 +9,10 @@ class AdsPostService {
   public async getPostByUserId(
     uid: string,
     type: string,
-    mainCats: Array<{}>,
-    subCats: Array<{}>
+    mainCats: Array<string>,
+    subCats: Array<string>,
+    brands? : Array<string>,
+    price? : any
   ): Promise<any> {
     try {
       const filter: any = [];
@@ -34,6 +36,28 @@ class AdsPostService {
           },
         });
       }
+
+      if (brands) {
+        filter.push({
+          $match: {
+            brandId: {
+              $in: brands.map((id: any) => new mongoose.Types.ObjectId(id)),
+            },
+          },
+        });
+      }
+
+      if (price) {
+        filter.push({
+          $match: { price: { $gt: price.min } }
+        });
+        if(price.max){
+          filter.push({
+            $match: { price: { $lt:price.max } }
+          });
+        }
+      }
+
 
       // this is for if request for MyAds
       type === "myads" &&

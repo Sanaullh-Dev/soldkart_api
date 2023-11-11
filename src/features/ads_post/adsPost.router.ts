@@ -47,7 +47,7 @@ class AdsPostRoute {
     this.express.post(
       "/getPostByUser",
       this.validator.getPostByUserId,
-      this.controller.getPostByUserId
+      this.controller.getPostByUser
     );
 
     this.express.post(

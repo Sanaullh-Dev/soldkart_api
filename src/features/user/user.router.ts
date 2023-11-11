@@ -21,7 +21,7 @@ class UserRoute {
     this.express.post(
       "/getUserData",
       this.validator.getUserDataValidation,
-      this.userAuth.verifyToken,
+      // this.userAuth.verifyToken,
       this.controller.getUserData
     );
 
@@ -41,8 +41,7 @@ class UserRoute {
     this.express.post(
       "/addFollowing",
       this.validator.following,
-      this.validator.savePost,
-      this.userAuth.verifyToken,
+      // this.userAuth.verifyToken,
       this.controller.addFollowing
     );
   }
