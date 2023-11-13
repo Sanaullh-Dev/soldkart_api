@@ -1,4 +1,4 @@
-export interface AdsPost {
+export interface AdsPostInterface {
     _id?: string;
     uid : string;
     title: string;

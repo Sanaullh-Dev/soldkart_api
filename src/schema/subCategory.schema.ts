@@ -4,7 +4,7 @@ import * as mongoose from "mongoose";
 
 var SubCategorySchema = new mongoose.Schema({
     _id:mongoose.Schema.Types.ObjectId,
-    name : { type : String, require: true},
+    name : { type : String, required: true},
     imageUrl: { type : String, default: "" },
     mainCatId: { type : mongoose.Types.ObjectId, ref: "Category"},
     isActive: { type : Boolean, default: true}

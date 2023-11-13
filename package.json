@@ -4,13 +4,14 @@
   "description": "Backend for soldkart",
   "main": "server.js",
   "scripts": {
-    "start": "ts-node --transpile-only src/index.ts",
-    "dev": "nodemon --watch src --exec npx ts-node src/index.ts"
+    "start": "nodemon --watch src --exec npx ts-node src/index.ts",
+    "dev": "ts-node --transpile-only src/index.ts"
   },
   "author": "sanaulla shaikh",
   "license": "ISC",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.438.0",
+    "@typegoose/auto-increment": "^3.6.1",
     "@types/multer-s3": "^3.0.2",
     "aws-sdk": "^2.1459.0",
     "axios": "^1.5.1",

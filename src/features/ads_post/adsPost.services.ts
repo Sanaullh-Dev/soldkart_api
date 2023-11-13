@@ -75,6 +75,7 @@ class AdsPostService {
       filter.push({
         $project: {
           title: 1,
+          postId : 1,
           userInfo: {
             _id: { $arrayElemAt: ["$uid._id", 0] },
             name: { $arrayElemAt: ["$uid.name", 0] },
@@ -85,6 +86,8 @@ class AdsPostService {
           imageUrl: 1,
           price: 1,
           location: 1,
+          mainCatId: 1,
+          subCatId: 1,
           brandId: 1,
           additionalDetails: 1,
           isActive: 1,
@@ -106,6 +109,68 @@ class AdsPostService {
 
       return postList ? postList : null;
     } catch (error) {
+      return null;
+    }
+  }
+
+  public async getPostById(
+    id: string,
+    uid: string,
+    type: string,
+  ): Promise<any> {
+    try {
+      const filter: any = [];
+
+      // this is for if request for MyAds
+      type === "myads" &&
+        filter.push({ $match: { _id: new mongoose.Types.ObjectId(id) } });
+
+      filter.push({
+        $lookup: {
+          from: "users",
+          localField: "uid",
+          foreignField: "_id",
+          as: "uid",
+        },
+      });
+
+      filter.push({
+        $project: {
+          title: 1,
+          postId : 1,
+          userInfo: {
+            _id: { $arrayElemAt: ["$uid._id", 0] },
+            name: { $arrayElemAt: ["$uid.name", 0] },
+            profileImage: { $arrayElemAt: ["$uid.profileImage", 0] },
+            status: { $arrayElemAt: ["$uid.status", 0] },
+          },
+          description: 1,
+          imageUrl: 1,
+          price: 1,
+          location: 1,
+          mainCatId: 1,
+          subCatId: 1,
+          brandId: 1,
+          additionalDetails: 1,
+          isActive: 1,
+          views: { $size: "$views" },
+          isLike: {
+            $in: [new mongoose.Types.ObjectId(uid), "$likes"],
+          },
+          createdAt: 1,
+          updatedAt: 1,
+          isSoldOut: 1,
+          isDeleted: 1,
+        },
+      });
+
+      // this is for if request for favorites only
+      type === "favorites" && filter.push({ $match: { isLike: true } });
+      const postList = await this.adsPostSchema.aggregate(filter);
+
+      return postList ? postList[0] : null;
+    } catch (error) {
+      console.log("🚀 ~ file: adsPost.services.ts:175 ~ AdsPostService ~ error:", error);
       return null;
     }
   }

@@ -1,13 +1,14 @@
-import { AdsPost } from "../interface/adsPost.interface";
+import { AdsPostInterface } from "../interface/adsPost.interface";
+import { AutoIncrementID } from "@typegoose/auto-increment";
 import * as mongoose from "mongoose";
-
 
 var AdsPostSchema = new mongoose.Schema({
     uid : { type : mongoose.Types.ObjectId, ref: 'User'},
-    title : { type : String, require: true },
-    description : { type : String, require: true },
+    postId : Number,
+    title : { type : String, required: true },
+    description : { type : String, required: true },
     imageUrl: { type : Array, default: [] },
-    price : { type : Number, require: true },
+    price : { type : Number, required: true },
     location : { type : Object },
     mainCatId : { type : mongoose.Types.ObjectId, ref: "Category" },
     subCatId : { type : mongoose.Types.ObjectId, ref: "SubCategory" },
@@ -18,6 +19,8 @@ var AdsPostSchema = new mongoose.Schema({
     isDeleted : { type : Boolean, default: false },
     likes: [ { type : mongoose.Types.ObjectId, ref: 'User'} ],
     views: [ { type : mongoose.Types.ObjectId, ref: 'User'} ],
-},{ timestamps: true });
+}, { timestamps: true });
 
-export default mongoose.model<AdsPost & mongoose.Document>("AdsPost", AdsPostSchema);
+AdsPostSchema.plugin(AutoIncrementID, { field: "postId", startAt : 1 });
+
+export default mongoose.model<AdsPostInterface & mongoose.Document>("AdsPost", AdsPostSchema);

@@ -3,7 +3,7 @@ import * as mongoose from "mongoose";
 
 var LocationsSchema = new mongoose.Schema({
     _id: mongoose.Schema.Types.ObjectId,
-    name : { type : String, require: true},
+    name : { type : String, required: true},
     locationsModel: [{ type: String }],
     cities: [{ type: String }],
 },{ timestamps: true });

@@ -80,7 +80,7 @@ const uploadS3 = multer({
     key: function (req : any, file : any, cb : any) {
       cb(
         null,
-        `${process.env.NODE_ENV}/postImage/${req.body.userId}/${file.originalname}`
+        `${process.env.NODE_ENV}/usersProfile/${req.body.userId}/${file.originalname}`
       )
     }
   })
