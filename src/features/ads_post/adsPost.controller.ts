@@ -54,7 +54,8 @@ class AdsPostController {
       const data: any = req.body;
       delete data.imageUrl;
       delete data._id;
-      delete data.id;      
+      delete data.id;
+      if(data.brandId == "") data.brandId = null;
 
       const savedData = await AdsPostSchema.create(data);
 

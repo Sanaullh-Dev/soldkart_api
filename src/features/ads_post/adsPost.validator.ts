@@ -10,9 +10,9 @@ class AdsPostValidator {
     check("imageUrl", "At list one Post Image is Required").not().isEmpty(),
     check("price", "Price is Required").not().isEmpty(),
     check("location", "Location is Required").not().isEmpty(),
-    check("mainCatId", "Main Category Id is Required").not().isEmpty(),
-    check("subCatId", "Sub Category Id is Required").not().isEmpty(),
-    check("brandId", "Brand Id is Required").not().isEmpty(),
+    check("mainCatId", "Main Category is Required").not().isEmpty(),
+    check("subCatId", "Sub Category is Required").not().isEmpty(),
+    // check("brandId", "Brand Id is Required").not().isEmpty(),
   ];
 
   public getPostByUserId = [

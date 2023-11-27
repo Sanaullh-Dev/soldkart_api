@@ -8,7 +8,7 @@ export interface AdsPostInterface {
     location: {};    
     mainCat: string;    
     subMainCat: string;    
-    brandId: string;
+    brandId?: string;
     additionalDetails: {};
     isActive: Boolean;
     isSoldOut: Boolean;

@@ -84,6 +84,7 @@ class StdController {
             imageUrl: { $first: "$imageUrl" },
             isActive: { $first: "$isActive" },
             orderNo: { $first: "$orderNo" },
+            brand: { $first: "$brand" },
             subCate: {
               $push: {
                 _id: "$subCate._id",
