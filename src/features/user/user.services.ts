@@ -24,14 +24,14 @@ class UserService {
       
       const followerData : any = await Follower.find({userId : uid})
         .populate(
-          "userId", "name about email phone profileImage status lastOnline"
-        ).then((res: any) => res.map((item: any) => item.userId));
+          "followerUId", "name about email phone profileImage status lastOnline"
+        ).then((res: any) => res.map((item: any) => item.followerUId));
       
       const followingData : any = await Follower.find({followerUId : uid})
         .populate(
-          "followerUId",
+          "userId",
           "name about email phone profileImage status lastOnline"
-        ).then((res: any) => res.map((item: any) => item.followerUId));
+        ).then((res: any) => res.map((item: any) => item.userId));
       
       sendData = {
         "follower" : followerData,
