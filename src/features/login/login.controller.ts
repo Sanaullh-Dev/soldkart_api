@@ -1,18 +1,14 @@
-const { validationResult } = require("express-validator");
-import * as bcrypt from "bcrypt";
+import { validationResult } from "express-validator";
+const bcrypt = require("bcrypt");
 import { NextFunction, Request, Response } from "express";
 
-// services import
-import ResponseService from "../../services/response.service";
 import OTPServices from "./login.services";
 import UserAuth from "../../services/userAuth.service";
 import SmsServices from "../../services/sms.service";
-
-//Schema import
 import User from "../../schema/user.schema";
-
-// interface import
 import { UserInterface } from "../../interface/user.interface";
+import ResponseService from "../../services/response.service";
+const jwt = require("jsonwebtoken");
 
 class LoginController {
   public apiRes = new ResponseService();
@@ -21,11 +17,7 @@ class LoginController {
   public userAuth = new UserAuth();
   
   // for User Register
-  public userSignUp = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public userSignUp = async (req: Request, res: Response) => {
     try {
       const error = validationResult(req);
 
@@ -35,29 +27,33 @@ class LoginController {
 
       const { loginWith, phone, email, password, name } = req.body;
       const loginId = loginWith === "phone" ? phone : email;
+      
 
-      bcrypt.hash(password, 10, function (err: any, hash: any) {
-        var user = new User({
-          userId: loginId,
-          name: name,
-          phone: phone ?? null,
-          email: email ?? null,
-          password: hash,
-          loginWith: loginWith,
-        });
-
-        user.save().then((result: any) => {
-          var token = this.userAuth.createToken({
-            userId: result.userId,
-            loginWith: result.loginWith,
-          });
-          return this.apiRes.successResData(
-            res,
-            "New user register successfully",
-            { user: result, token: token }
-          );
-        });
+      const hashPass = await bcrypt.hash(password, 10);
+      var user = new User({
+        userId: loginId,
+        name: name,
+        phone: phone ?? null,
+        email: email ?? null,
+        password: hashPass,
+        loginWith: loginWith,
       });
+
+      const userData = await user.save();
+
+      if(!userData) return this.apiRes.errorResponse(res,"Something Wrong in Sign Up");
+
+      var token = jwt.sign({
+        userId: userData.userId,
+        loginWith: userData.loginWith,
+      }, process.env.JWT_KEY);
+
+      return this.apiRes.successResData(
+        res,
+        "New user register successfully",
+        { user: userData, token }
+      );
+
     } catch (error) {
       this.apiRes.errorResponse(res, "Something Wrong in Sign Up");
     }
@@ -86,17 +82,19 @@ class LoginController {
         loginWith: loginWith,
       });
 
-      user.save().then((result: any) => {
-        var token = this.userAuth.createToken({
-          userId: result.userId,
-          loginWith: result.loginWith,
-        });
-        return this.apiRes.successResData(
-          res,
-          "New user register successfully",
-          { user: result, token: token }
-        );
-      });
+      const userData = await user.save();
+      const token = jwt.sign({
+        userId: userData.userId,
+        loginWith: userData.loginWith,
+      }, process.env.JWT_KEY);
+
+      return this.apiRes.successResData(
+        res,
+        "New user register successfully",
+        { user: userData, token: token }
+      );
+
+      
     } catch (error) {
       this.apiRes.errorResponse(res, "Something Wrong in Sign Up");
     }
@@ -111,10 +109,8 @@ class LoginController {
 
     if (loginWith === "phone") {
       this.otpServices.createOtp(phone, async (callback: any) => {
-          console.log("🚀 ~ file: login.controller.ts:119 ~ LoginController ~ callback:", callback)
           if (callback.status) {
             const smsRes = await this.smsServices.sendOtpSMS(callback.otp, phone);            
-            console.log("🚀 ~ file: login.controller.ts:124 ~ LoginController ~ smsRes:", smsRes)
             return this.apiRes.successResData(
               res, "Success Sent OTP", { hash : callback.hash }
             );            
@@ -143,7 +139,7 @@ class LoginController {
     });
   };
 
-  public isRegistered = (req: Request, res: Response) => {
+  public isRegistered = async (req: Request, res: Response) => {
     const error = validationResult(req);
 
     if (!error.isEmpty()) {
@@ -157,29 +153,28 @@ class LoginController {
       ck = [{ email: email }];
     }
     
-    User.findOne({ $or: ck }).then((userData: UserInterface) => {
-      if(userData){
-        if (userData.loginWith === "google") {       
-          var token = this.userAuth.createToken({
-            userId: userData.userId,
-            loginWith: userData.loginWith,
-          });
-          return this.apiRes.successResData(
-            res,
-            "Login Successfully",
-            { token: token, user: userData }
-          );
-        }
-        this.apiRes.successResData(
-          res, "User is already signup", { userId: userData.userId}
+    const userData : UserInterface = await User.findOne({ $or: ck });
+    if(userData){
+      if (userData.loginWith === "google") {
+        const token = jwt.sign({
+          userId: userData.userId, loginWith: userData.loginWith
+        }, process.env.JWT_KEY);
+        
+        return this.apiRes.successResData(
+          res,
+          "Login Successfully",
+          { token: token, user: userData }
         );
-
-      } else {
-        this.apiRes.successResData(res, "User not found", {
-          userId: "new",
-        });
       }
-    });
+      this.apiRes.successResData(
+        res, "User is already signup", { userId: userData.userId}
+      );
+
+    } else {
+      this.apiRes.successResData(res, "User not found", {
+        userId: "new",
+      });
+    }
     
   };
 
@@ -206,10 +201,10 @@ class LoginController {
                 "Hash compare error"
               );
             } else if (result == true) {
-              var token = this.userAuth.createToken({
-                userId: userId,
-                loginWith: data.loginWith,
-              });
+              const token = jwt.sign({
+                  userId: userId, loginWith: data.loginWith,
+                }, process.env.JWT_KEY);
+              
               return this.apiRes.successResData(
                 res,
                 "Login Successfully",

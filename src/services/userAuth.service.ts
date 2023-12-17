@@ -5,12 +5,7 @@ const jwt = require("jsonwebtoken");
 class UserAuth {
   public apiResponse = new ResponseService();
 
-  public createToken = (data: any) => {
-    var token = jwt.sign(data, process.env.JWT_KEY);
-    return token;
-  };
-
-  public verifyToken = (req: Request, res: Response, next: NextFunction) => {
+  public verifyToken(req: Request, res: Response, next: NextFunction) {
     const authHeader = req.headers.authorization;
     if (authHeader) {
       const theToken = req.headers.authorization.split("")[1];

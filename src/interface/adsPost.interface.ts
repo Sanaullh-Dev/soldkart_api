@@ -1,13 +1,14 @@
 export interface AdsPostInterface {
     _id?: string;
+    postId : number;
     uid : string;
     title: string;
     description: string;
     imageUrl?: [];
-    price: string;
+    price: number;
     location: {};    
-    mainCat: string;    
-    subMainCat: string;    
+    mainCatId: string;    
+    subCatId: string;    
     brandId?: string;
     additionalDetails: {};
     isActive: Boolean;

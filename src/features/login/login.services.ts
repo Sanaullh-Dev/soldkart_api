@@ -1,6 +1,8 @@
 const otpGenerator = require("otp-generator");
 import * as CryptoJS from "crypto-js";
 import * as dotenv from "dotenv";
+const crypto = require('crypto');
+
 dotenv.config();
 class LoginServices {
 
@@ -16,46 +18,54 @@ class LoginServices {
         lowerCaseAlphabets : false,
       });
       
-      const expires = Date.now() + 5 * 60 * 1000;
+      const expires = Date.now() + 5 * 60 * 1000;      
       const data = JSON.stringify({
         phone: phone,
-        otp: otp,
+        otp: otp.toString(),
         expired: expires,
       });
+      const cipher = crypto.createCipher('aes-256-ctr', this.otpKey);
+      let encrypted = cipher.update(data, 'utf-8', 'hex');
+      encrypted += cipher.final('hex');
       
-      const hash = CryptoJS.AES.encrypt(data, this.otpKey).toString();
-      callback({ status : true, otp , hash});
+      callback({ status : true, otp , hash : encrypted});
       
     } catch (error) {
       callback({ status : false, error});      
     }
   }
 
+  public decryptHash(hash: string): any {
+    try {
+      const decipher = crypto.createDecipher('aes-256-ctr', this.otpKey);
+      let decrypted = decipher.update(hash, 'hex', 'utf-8')
+      decrypted += decipher.final('utf-8');
+      var decData =  JSON.parse(decrypted);
+      return decData;      
+    } catch (error) {
+      return null;
+    }
+  }
+
   public verifyOtp(params: any, callback: any): any {
     try {
-      // console.log(params);
-      let hash = params.hash;
-      var bytes = CryptoJS.AES.decrypt(hash, this.otpKey);
-      var decData = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
-
-      const { phone, otp, expires } = decData;
-
-      let now = Date.now();
-      if (now > parseInt(expires)) return callback("OTP Expired");
-
-      const data = { phone: phone, otp: otp, expired: expires };
-
-      const newHash = CryptoJS.AES.encrypt(
-        JSON.stringify(data),
-        this.otpKey
-      ).toString();
-
-      if (newHash == hash) {
+      let hash = params.hash.toString();
+      const decData = this.decryptHash(hash);
+      if(!decData) return callback("request hash is invalid");
+      
+      if(decData.otp === params.otp) {
+        let now = Date.now();
+        if (now > parseInt(decData.expired)){
+          return callback("OTP Expired");
+        }else 
         return callback(null, "Success");
       }
-
+      
       return callback("Invalid OTP");
-    } catch (error) {}
+
+    } catch (error) {
+      return callback("Something Wrong in OTP Verification");
+    }
   }
 
   //   public sendOTP(phone: number, OTP: number, callback: any) : any {

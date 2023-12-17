@@ -20,8 +20,8 @@ class AdsPostValidator {
   ];
 
   public addUserReactionValidation = [
-    check("id", "Ads Post Id is Empty").not().isEmpty(),
-    check("uid", "User Id is Empty").not().isEmpty(),
+    check("postId", "Ads Post Id is Empty").not().isEmpty(),
+    check("userId", "User Id is Empty").not().isEmpty(),
   ];
 }
 

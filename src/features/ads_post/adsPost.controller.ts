@@ -197,18 +197,33 @@ class AdsPostController {
         return this.apiRes.validationErrorRes(res, error.array());
       }
 
-      const { uid, id } = req.body;
-
-      const postData = await this.adsPostSchema.findByIdAndUpdate(id, {
-        $addToSet: { views: uid },
+      const { userId, postId } = req.body;
+      
+      const postData : AdsPostInterface = await this.adsPostSchema.findByIdAndUpdate(postId, {
+        $addToSet: { views: userId },
       });
-
-      return this.apiRes.successResData(
-        res,
-        "Post List send successfully",
-        postData
+      
+      let similarPost : Array<any> = await this.adsPostService.getPostByUserId(
+        userId, "myads", [postData.mainCatId], [postData.subCatId], null, null, postId
       );
-    } catch (error) {}
+
+      if(similarPost.length <= 4){
+        similarPost.push(...await this.adsPostService.getPostByUserId(
+          userId, "myads", [postData.mainCatId], null, null, null, postId));
+      }
+
+      if(similarPost.length <= 4){
+        similarPost.push(...await this.adsPostService
+          .getPostByUserId(userId, "myads", null, null, null, null, postId));
+      }
+      
+      return this.apiRes.successResData(
+        res, "Post View Action added successfully",
+        { postData, similarPost }
+      );
+    } catch (error) {
+      return this.apiRes.catchError(res);
+    }
   };
 
   public addLikeAction = async (req: Request, res: Response) => {
@@ -227,7 +242,9 @@ class AdsPostController {
       await this.adsPostSchema.findByIdAndUpdate(id, data);
 
       return this.apiRes.successRes(res, "Post List send successfully");
-    } catch (error) {}
+    } catch (error) {
+      return this.apiRes.catchError(res);
+    }
   };
 }
 

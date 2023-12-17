@@ -9,10 +9,11 @@ class AdsPostService {
   public async getPostByUserId(
     uid: string,
     type: string,
-    mainCats: Array<string>,
-    subCats: Array<string>,
+    mainCats?: Array<string>,
+    subCats?: Array<string>,
     brands? : Array<string>,
-    price? : any
+    price? : any,
+    skipPostId? : string,
   ): Promise<any> {
     try {
       const filter: any = [];
@@ -56,6 +57,12 @@ class AdsPostService {
             $match: { price: { $lt:price.max } }
           });
         }
+      }
+
+      if(skipPostId){
+        filter.push({
+          $match: { _id: { $ne: new mongoose.Types.ObjectId(skipPostId) } }
+        });
       }
 
 
