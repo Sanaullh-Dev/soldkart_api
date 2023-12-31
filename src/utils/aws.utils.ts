@@ -36,7 +36,7 @@ const addFile = async (fileName: string, ContentType: string, fileData: Buffer) 
       }
     });
 
-    const data = await s3.send(
+    await s3.send(
       new PutObjectCommand({
         Bucket: process.env.AWS_S3_BUCKET_NAME,
         Key: fileName,
@@ -64,7 +64,7 @@ const uploadS3 = multer({
   storage: multerS3({
     s3: s3,
     bucket: process.env.AWS_S3_BUCKET_NAME,
-    metadata: function (req: Request, file: any, cb: any) {
+    metadata: function (_req: Request, file: any, cb: any) {
       cb(null, { fieldName: file.fieldname });
     },
     key: function (req: any, file: any, cb: any) {

@@ -4,14 +4,6 @@ import ChatsSchema from '../schema/chats.schema';
 import { ChatRoomInterface } from 'interface/chatRoom.interface';
 import { defaultValue } from '../constant/defaultValues';
 
-class UserOnline {
-  constructor(
-    public socketId: string,
-    public userId: string,
-    public userName: string
-  ) {}
-}
-
 class ChatService {
   public user = UserSchema;
   public chatRoom = ChatRoomSchema;
@@ -83,6 +75,7 @@ class ChatService {
   }
 
   public async insertChats(msgData: any, chatRoomId: string, sendBy: string) {
+    console.log('🚀 ~ file: chat.service.ts:86 ~ ChatService ~ insertChats ~ sendBy:', sendBy);
     try {
       const { messageType, message, sendBy } = msgData;
       const chatData = {

@@ -71,11 +71,7 @@ class UserController {
       const { userId } = req.body;
 
       if (files.length) {
-        var userData = await Users.findByIdAndUpdate(
-          userId,
-          { profileImage: files[0].location },
-          { new: true }
-        );
+        await Users.findByIdAndUpdate(userId, { profileImage: files[0].location }, { new: true });
 
         return this.apiRes.successResData(
           res,
@@ -120,7 +116,7 @@ class UserController {
       } else {
         if (!findData) return this.apiRes.successRes(res, 'User Already Un-follow');
 
-        Follower.findByIdAndDelete(findData._id).then((resData) => {
+        Follower.findByIdAndDelete(findData._id).then(() => {
           return this.apiRes.successRes(res, 'User successfully Un-follow');
         });
       }

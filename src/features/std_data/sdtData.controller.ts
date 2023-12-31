@@ -11,7 +11,7 @@ import AdditionalDetails from '../../schema/additionalDetails.schema';
 class StdController {
   public apiRes = new ResponseService();
 
-  public addCategory = async (req: Request, res: Response, next: NextFunction) => {
+  public addCategory = async (req: Request, res: Response) => {
     try {
       const error = validationResult(req);
 
@@ -24,7 +24,7 @@ class StdController {
         name: name
       })
         .save()
-        .then((result) => {
+        .then(() => {
           return this.apiRes.successRes(res, 'New Category Added successfully');
         })
         .catch((error) => {
@@ -128,7 +128,7 @@ class StdController {
 
       subCategory
         .save()
-        .then((result) => {
+        .then(() => {
           return this.apiRes.successRes(res, 'New Sub-Category Added successfully');
         })
         .catch((error) => {
@@ -168,7 +168,7 @@ class StdController {
     }
   };
 
-  public getState = (req: Request, res: Response, next: NextFunction) => {
+  public getState = (_req: Request, res: Response, next: NextFunction) => {
     try {
       Locations.aggregate([{ $project: { name: 1 } }]).then((data) =>
         data

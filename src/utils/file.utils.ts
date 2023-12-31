@@ -3,10 +3,10 @@ const multer = require('multer');
 const fs = require('fs');
 
 var storage = multer.diskStorage({
-  destination: function (req: Request, file: any, cb: any) {
+  destination: function (_req: Request, _file: any, cb: any) {
     cb(null, path.join(__dirname, '..', '..', 'uploads'));
   },
-  filename: function (req: Request, file: any, cb: any) {
+  filename: function (_req: Request, file: any, cb: any) {
     const fileExt = getFileExtension(file.originalname);
     cb(null, Date.now() + fileExt);
   }
@@ -32,12 +32,12 @@ const readFile = function (filePath: string): Buffer {
 
 const deleteLocalFiles = function (filesPath: Array<string>): any {
   filesPath.forEach((file) => {
-    fs.unlink(file, (err: any) => {});
+    fs.unlink(file, (_err: any) => {});
   });
 };
 
 const deleteLocalFile = function (filesPath: string): any {
-  fs.unlink(filesPath, (err: any) => {});
+  fs.unlink(filesPath, (_err: any) => {});
 };
 
 export { upload, getImagePath, readFile, deleteLocalFiles, deleteLocalFile };

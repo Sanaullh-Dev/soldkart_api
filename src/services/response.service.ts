@@ -1,4 +1,4 @@
-import { NextFunction, Request, Response } from 'express';
+import { Response } from 'express';
 
 class ResponseService {
   public successRes(res: Response, msg: string): Response {

@@ -35,14 +35,14 @@ class S3UploadService {
 
   public async uploadImage1(): Promise<any> {
     try {
-      var upload: any = await multer({
+      await multer({
         Storage: multerS3({
           s3: this.s3Client,
           bucket: AWS_S3_BUCKET_NAME,
-          metadata: function (req: Request, file: any, cb: any) {
+          metadata: function (_req: Request, file: any, cb: any) {
             cb(null, { fieldName: file.fieldname });
           },
-          key: function (req: Request, file: any, cb: any) {
+          key: function (_req: Request, _file: any, cb: any) {
             cb(null, Date.now().toString());
           }
         })

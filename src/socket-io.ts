@@ -2,7 +2,7 @@ import { Server, Socket } from 'socket.io';
 import ChatService from './services/chat.service';
 import UserAuth from './services/userAuth.service';
 
-import { createServer, Server as HttpServer } from 'http';
+import { Server as HttpServer } from 'http';
 
 export class SocketIO {
   public io!: Server;
@@ -45,7 +45,7 @@ export class SocketIO {
       console.log('A user connected socket Id', socket.id);
       this.chatService.onUserConnect(socket);
 
-      socket.on('disconnect', function (socket: any) {
+      socket.on('disconnect', function (_socket: any) {
         console.log('user disconnected');
         // this.chatService.onUserDisconnect(socket);
       });
@@ -68,7 +68,7 @@ export class SocketIO {
 
   public chatActionEvent(socket: Socket) {
     socket.on('on-read', async (msgData: any) => {
-      const msg = await this.chatService.updateMegStatus(msgData.chatId, 'read');
+      await this.chatService.updateMegStatus(msgData.chatId, 'read');
     });
   }
 }

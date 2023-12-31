@@ -103,12 +103,12 @@ class LoginController {
       return this.apiRes.validationErrorRes(res, error.array());
     }
 
-    const { loginWith, phone, email, password, name } = req.body;
+    const { loginWith, phone } = req.body;
 
     if (loginWith === 'phone') {
       this.otpServices.createOtp(phone, async (callback: any) => {
         if (callback.status) {
-          const smsRes = await this.smsServices.sendOtpSMS(callback.otp, phone);
+          await this.smsServices.sendOtpSMS(callback.otp, phone);
           return this.apiRes.successResData(res, 'Success Sent OTP', { hash: callback.hash });
         } else {
           return next(callback.error);
@@ -120,18 +120,22 @@ class LoginController {
   };
 
   public verifyOTP = (req: Request, res: Response, next: NextFunction) => {
-    const error = validationResult(req);
+    try {
+      const error = validationResult(req);
 
-    if (!error.isEmpty()) {
-      return this.apiRes.validationErrorRes(res, error.array());
-    }
-    this.otpServices.verifyOtp(req.body, (error: any, result: any) => {
-      if (error) {
-        return this.apiRes.unauthorizedRes(res, error);
-      } else {
-        return this.apiRes.successRes(res, 'OTP verify');
+      if (!error.isEmpty()) {
+        return this.apiRes.validationErrorRes(res, error.array());
       }
-    });
+      this.otpServices.verifyOtp(req.body, (error: any) => {
+        if (error) {
+          return this.apiRes.unauthorizedRes(res, error);
+        } else {
+          return this.apiRes.successRes(res, 'OTP verify');
+        }
+      });
+    } catch (error) {
+      next();
+    }
   };
 
   public isRegistered = async (req: Request, res: Response) => {
@@ -237,7 +241,7 @@ class LoginController {
       });
     }
     if (loginWith === 'google') {
-      // TODO : check vaild for google account
+      // TODO : check valid for google account
     }
   };
 

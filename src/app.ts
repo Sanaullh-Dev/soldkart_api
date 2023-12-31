@@ -58,18 +58,18 @@ class App {
     // user route
     this.express.use('/api/v1', IndexRouteV1);
 
-    this.express.get('/', (req, res, next) => {
+    this.express.get('/', (_req, res) => {
       res.send('Welcome to Soldkart');
     });
 
-    this.express.use((error: any, req: Request, res: Response) => {
+    this.express.use((error: any, _req: Request, res: Response) => {
       if (error.name == 'UnauthorizedError') {
         return this.apiResponse.unauthorizedRes(res, error.message);
       }
     });
 
     // throw 404 if URL not found
-    this.express.all('*', (req: Request, res: Response) => {
+    this.express.all('*', (_req: Request, res: Response) => {
       return this.apiResponse.notFoundRes(res, 'Page not found');
     });
   }

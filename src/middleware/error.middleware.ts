@@ -1,6 +1,6 @@
-import { NextFunction, Request, Response } from 'express';
+import { Request, Response } from 'express';
 
-function errorMiddleware(error: any, req: Request, res: Response, next: NextFunction) {
+function errorMiddleware(error: any, _req: Request, res: Response) {
   const code: number = error?.code || 500;
   const error_code: string = error.error_code || 'E-10070';
 

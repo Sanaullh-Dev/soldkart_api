@@ -1,4 +1,4 @@
-const { body, check } = require('express-validator');
+const { check } = require('express-validator');
 
 class StdValidator {
   public category = [check('name', 'Category Name not given').not().isEmpty()];

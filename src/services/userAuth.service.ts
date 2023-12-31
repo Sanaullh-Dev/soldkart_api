@@ -27,7 +27,7 @@ class UserAuth {
   public async verifyToken(token: string) {
     try {
       const theToken = token.split('Bearer ')[1];
-      return jwt.verify(theToken, process.env.JWT_KEY, (err: any, user: any) => {
+      return jwt.verify(theToken, process.env.JWT_KEY, (_err: any, user: any) => {
         return user ? true : false;
       });
     } catch (error) {
