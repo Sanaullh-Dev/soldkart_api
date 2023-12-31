@@ -1,21 +1,21 @@
-import * as path from "path";
-const multer = require("multer");
-const fs = require("fs");
+import * as path from 'path';
+const multer = require('multer');
+const fs = require('fs');
 
 var storage = multer.diskStorage({
   destination: function (req: Request, file: any, cb: any) {
-    cb(null, path.join(__dirname, "..", "..", "uploads"));
+    cb(null, path.join(__dirname, '..', '..', 'uploads'));
   },
   filename: function (req: Request, file: any, cb: any) {
     const fileExt = getFileExtension(file.originalname);
     cb(null, Date.now() + fileExt);
-  },
+  }
 });
 
 const getFileExtension = function (filename: string) {
-  if (filename.length == 0) return "";
-  var dot = filename.lastIndexOf(".");
-  if (dot == -1) return "";
+  if (filename.length == 0) return '';
+  var dot = filename.lastIndexOf('.');
+  if (dot == -1) return '';
   var extension = filename.substr(dot, filename.length);
   return extension;
 };
@@ -23,7 +23,7 @@ const getFileExtension = function (filename: string) {
 const upload = multer({ storage: storage });
 
 const getImagePath = (filename: string) => {
-  return path.join(__dirname, "..", "..", "uploads", filename);
+  return path.join(__dirname, '..', '..', 'uploads', filename);
 };
 
 const readFile = function (filePath: string): Buffer {

@@ -1,6 +1,6 @@
-import * as express from "express";
-import LoginController from "./login.controller";
-import LoginValidator from "./login.validator";
+import express = require('express');
+import LoginController from './login.controller';
+import LoginValidator from './login.validator';
 
 class LoginRoute {
   public router: express.Application;
@@ -14,47 +14,38 @@ class LoginRoute {
 
   private initializeRoutes(): void {
     this.router.post(
-      "/loginWithPassword",
+      '/loginWithPassword',
       this.validator.loginWithPasswordValidation,
       this.controller.loginWithPassword
     );
 
     this.router.post(
-      "/sendOTP",
+      '/sendOTP',
       // this.validator.loginValidation,
       this.validator.customSignUpValidation,
       this.controller.sendOTP
     );
 
-    this.router.post(
-      "/verifyOTP",
-      this.validator.verifyOTPValidation,
-      this.controller.verifyOTP
-    );
+    this.router.post('/verifyOTP', this.validator.verifyOTPValidation, this.controller.verifyOTP);
 
     this.router.post(
-      "/signUp",
+      '/signUp',
       this.validator.signUpValidation,
       this.validator.customSignUpValidation,
       this.controller.userSignUp
     );
 
     this.router.post(
-      "/signUpWithGoogle",
+      '/signUpWithGoogle',
       this.validator.signUpValidation,
       this.validator.customSignUpValidation,
       this.controller.userSignUpWithGoogle
     );
-    
+
+    this.router.post('/isRegistered', this.validator.loginValidation, this.controller.isRegistered);
 
     this.router.post(
-      "/isRegistered",
-      this.validator.loginValidation,
-      this.controller.isRegistered
-    );
-
-    this.router.post(
-      "/checkValidUser",
+      '/checkValidUser',
       this.validator.checkValidUserValidation,
       this.controller.checkValidUser
     );

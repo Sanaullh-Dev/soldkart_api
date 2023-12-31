@@ -1,16 +1,20 @@
-import { AdditionalDetails } from "interface/additionalDetails.interface";
-import * as mongoose from "mongoose";
+import { AdditionalDetails } from 'interface/additionalDetails.interface';
+import * as mongoose from 'mongoose';
 
-var AdditionalDetailsSchema = new mongoose.Schema({
-  _id: mongoose.Schema.Types.ObjectId,
-  mainCatId: { type : mongoose.Types.ObjectId, ref: "Category"},
-  subCatId: { type : Array},
-  fields: { type : Array},  
-},{ timestamps: true });
+var AdditionalDetailsSchema = new mongoose.Schema(
+  {
+    _id: mongoose.Schema.Types.ObjectId,
+    mainCatId: { type: mongoose.Types.ObjectId, ref: 'Category' },
+    subCatId: { type: Array },
+    fields: { type: Array }
+  },
+  { timestamps: true }
+);
 
-export default mongoose.model<AdditionalDetails & mongoose.Document>("AdditionalDetail", AdditionalDetailsSchema);
-
-
+export default mongoose.model<AdditionalDetails & mongoose.Document>(
+  'AdditionalDetail',
+  AdditionalDetailsSchema
+);
 
 //   condition: { type: String },
 //   color: { type: String },

@@ -1,17 +1,20 @@
-import * as http from "http";
-import App from "./app";
+import * as http from 'http';
+import App from './app';
+import { SocketIO } from './socket-io';
 
-const port = 8080;
+const port = process.env.PORT_DEV || 8080;
 
-App.set("port", port);
-const server = http.createServer(App);
-server.listen(port);
+App.set('port', port);
+const httpServer = http.createServer(App);
+new SocketIO(httpServer);
 
-server.on("listening", function(): void {
-    const addr = server.address();
-    const bind = (typeof addr === "string") ? `pipe ${addr}` : `port ${addr?.port}`;
-    
-    console.log(`🚀 Listening on ${bind}`);
- });
+httpServer.listen(port);
 
-module.exports = App;
+httpServer.on('listening', function (): void {
+  const addr = httpServer.address();
+  const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr?.port}`;
+
+  console.log(`🚀 Listening on ${bind}`);
+});
+
+export default App;

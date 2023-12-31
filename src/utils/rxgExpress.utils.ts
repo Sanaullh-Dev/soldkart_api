@@ -1,5 +1,4 @@
 class RxgExpress {
-    
   public numberOnly = function (value: string) {
     return Boolean(value.match(/^[0-9]+$/) != null ? true : false);
   };

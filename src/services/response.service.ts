@@ -1,17 +1,12 @@
-import { NextFunction, Request, Response } from "express";
+import { NextFunction, Request, Response } from 'express';
 
 class ResponseService {
-  
   public successRes(res: Response, msg: string): Response {
     var data = { status: true, message: msg };
     return res.status(200).json(data);
   }
 
-  public successResData(
-    res: Response,
-    msg: string,
-    data: any
-  ): Response {
+  public successResData(res: Response, msg: string, data: any): Response {
     var resData = { status: true, message: msg, data: data };
     return res.status(200).json(resData);
   }
@@ -22,7 +17,7 @@ class ResponseService {
   }
 
   public catchError(res: Response): Response {
-    var data = { status: false, message: "Internal Server Error" };
+    var data = { status: false, message: 'Internal Server Error' };
     return res.status(500).json(data);
   }
 
@@ -31,11 +26,7 @@ class ResponseService {
     return res.status(404).json(data);
   }
 
-  public validationErrorData(
-    res: Response,
-    msg: string,
-    data: any
-  ): Response {
+  public validationErrorData(res: Response, msg: string, data: any): Response {
     var resData = { status: false, message: msg, data: data };
     return res.status(400).json(resData);
   }

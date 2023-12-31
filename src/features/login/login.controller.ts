@@ -1,21 +1,21 @@
-import { validationResult } from "express-validator";
-const bcrypt = require("bcrypt");
-import { NextFunction, Request, Response } from "express";
+import { validationResult } from 'express-validator';
+const bcrypt = require('bcrypt');
+import { NextFunction, Request, Response } from 'express';
 
-import OTPServices from "./login.services";
-import UserAuth from "../../services/userAuth.service";
-import SmsServices from "../../services/sms.service";
-import User from "../../schema/user.schema";
-import { UserInterface } from "../../interface/user.interface";
-import ResponseService from "../../services/response.service";
-const jwt = require("jsonwebtoken");
+import OTPServices from './login.services';
+import UserAuth from '../../services/userAuth.service';
+import SmsServices from '../../services/sms.service';
+import User from '../../schema/user.schema';
+import { UserInterface } from '../../interface/user.interface';
+import ResponseService from '../../services/response.service';
+const jwt = require('jsonwebtoken');
 
 class LoginController {
   public apiRes = new ResponseService();
   public otpServices = new OTPServices();
   public smsServices = new SmsServices();
   public userAuth = new UserAuth();
-  
+
   // for User Register
   public userSignUp = async (req: Request, res: Response) => {
     try {
@@ -26,8 +26,7 @@ class LoginController {
       }
 
       const { loginWith, phone, email, password, name } = req.body;
-      const loginId = loginWith === "phone" ? phone : email;
-      
+      const loginId = loginWith === 'phone' ? phone : email;
 
       const hashPass = await bcrypt.hash(password, 10);
       var user = new User({
@@ -36,34 +35,32 @@ class LoginController {
         phone: phone ?? null,
         email: email ?? null,
         password: hashPass,
-        loginWith: loginWith,
+        loginWith: loginWith
       });
 
       const userData = await user.save();
 
-      if(!userData) return this.apiRes.errorResponse(res,"Something Wrong in Sign Up");
+      if (!userData) return this.apiRes.errorResponse(res, 'Something Wrong in Sign Up');
 
-      var token = jwt.sign({
-        userId: userData.userId,
-        loginWith: userData.loginWith,
-      }, process.env.JWT_KEY);
-
-      return this.apiRes.successResData(
-        res,
-        "New user register successfully",
-        { user: userData, token }
+      var token = jwt.sign(
+        {
+          userId: userData.userId,
+          loginWith: userData.loginWith
+        },
+        process.env.JWT_KEY
       );
 
+      return this.apiRes.successResData(res, 'New user register successfully', {
+        user: userData,
+        token
+      });
     } catch (error) {
-      this.apiRes.errorResponse(res, "Something Wrong in Sign Up");
+      this.apiRes.errorResponse(res, 'Something Wrong in Sign Up');
     }
   };
 
-   // for User Register With google Account
-   public userSignUpWithGoogle = async (
-    req: Request,
-    res: Response
-  ) => {
+  // for User Register With google Account
+  public userSignUpWithGoogle = async (req: Request, res: Response) => {
     try {
       const error = validationResult(req);
 
@@ -72,53 +69,51 @@ class LoginController {
       }
 
       const { loginWith, phone, email, name, profileImage } = req.body;
-      
+
       var user = new User({
         userId: email,
         name: name,
         phone: phone ?? null,
         email: email,
-        profileImage : profileImage,
-        loginWith: loginWith,
+        profileImage: profileImage,
+        loginWith: loginWith
       });
 
       const userData = await user.save();
-      const token = jwt.sign({
-        userId: userData.userId,
-        loginWith: userData.loginWith,
-      }, process.env.JWT_KEY);
-
-      return this.apiRes.successResData(
-        res,
-        "New user register successfully",
-        { user: userData, token: token }
+      const token = jwt.sign(
+        {
+          userId: userData.userId,
+          loginWith: userData.loginWith
+        },
+        process.env.JWT_KEY
       );
 
-      
+      return this.apiRes.successResData(res, 'New user register successfully', {
+        user: userData,
+        token: token
+      });
     } catch (error) {
-      this.apiRes.errorResponse(res, "Something Wrong in Sign Up");
+      this.apiRes.errorResponse(res, 'Something Wrong in Sign Up');
     }
   };
 
   public sendOTP = (req: Request, res: Response, next: NextFunction) => {
     const error = validationResult(req);
     if (!error.isEmpty()) {
-      return this.apiRes.validationErrorRes(res, error.array());    }
+      return this.apiRes.validationErrorRes(res, error.array());
+    }
 
     const { loginWith, phone, email, password, name } = req.body;
 
-    if (loginWith === "phone") {
+    if (loginWith === 'phone') {
       this.otpServices.createOtp(phone, async (callback: any) => {
-          if (callback.status) {
-            const smsRes = await this.smsServices.sendOtpSMS(callback.otp, phone);            
-            return this.apiRes.successResData(
-              res, "Success Sent OTP", { hash : callback.hash }
-            );            
-          } else {
-            return next(callback.error);            
-          }
+        if (callback.status) {
+          const smsRes = await this.smsServices.sendOtpSMS(callback.otp, phone);
+          return this.apiRes.successResData(res, 'Success Sent OTP', { hash: callback.hash });
+        } else {
+          return next(callback.error);
         }
-      );
+      });
     } else {
       // TODO : here code for send OTP on email address
     }
@@ -134,7 +129,7 @@ class LoginController {
       if (error) {
         return this.apiRes.unauthorizedRes(res, error);
       } else {
-        return this.apiRes.successRes(res, "OTP verify");
+        return this.apiRes.successRes(res, 'OTP verify');
       }
     });
   };
@@ -147,35 +142,34 @@ class LoginController {
     }
     const { loginWith, email, phone } = req.body;
     var ck: any = [];
-    if (loginWith == "phone") {
+    if (loginWith == 'phone') {
       ck = [{ phone: phone }];
-    } else if (loginWith == "email" || loginWith == "google") {
+    } else if (loginWith == 'email' || loginWith == 'google') {
       ck = [{ email: email }];
     }
-    
-    const userData : UserInterface = await User.findOne({ $or: ck });
-    if(userData){
-      if (userData.loginWith === "google") {
-        const token = jwt.sign({
-          userId: userData.userId, loginWith: userData.loginWith
-        }, process.env.JWT_KEY);
-        
-        return this.apiRes.successResData(
-          res,
-          "Login Successfully",
-          { token: token, user: userData }
-        );
-      }
-      this.apiRes.successResData(
-        res, "User is already signup", { userId: userData.userId}
-      );
 
+    const userData: UserInterface | null = await User.findOne({ $or: ck });
+    if (userData) {
+      if (userData.loginWith === 'google') {
+        const token = jwt.sign(
+          {
+            userId: userData.userId,
+            loginWith: userData.loginWith
+          },
+          process.env.JWT_KEY
+        );
+
+        return this.apiRes.successResData(res, 'Login Successfully', {
+          token: token,
+          user: userData
+        });
+      }
+      this.apiRes.successResData(res, 'User is already signup', { userId: userData.userId });
     } else {
-      this.apiRes.successResData(res, "User not found", {
-        userId: "new",
+      this.apiRes.successResData(res, 'User not found', {
+        userId: 'new'
       });
     }
-    
   };
 
   public loginWithPassword = (req: Request, res: Response) => {
@@ -189,37 +183,32 @@ class LoginController {
 
     User.findOne({ userId: userId }).then((data: any) => {
       if (data) {
-        if (data.loginWith == "google" || data.loginWith == "facebook") {
-          return this.apiRes.successResData(
-            res, "Login Successfully", { user: data } 
-          );
+        if (data.loginWith == 'google' || data.loginWith == 'facebook') {
+          return this.apiRes.successResData(res, 'Login Successfully', { user: data });
         } else {
           bcrypt.compare(password, data.password, (err: any, result: any) => {
             if (err) {
-              return this.apiRes.unauthorizedRes(
-                res,
-                "Hash compare error"
-              );
+              return this.apiRes.unauthorizedRes(res, 'Hash compare error');
             } else if (result == true) {
-              const token = jwt.sign({
-                  userId: userId, loginWith: data.loginWith,
-                }, process.env.JWT_KEY);
-              
-              return this.apiRes.successResData(
-                res,
-                "Login Successfully",
-                { token: token, user: data }
+              const token = jwt.sign(
+                {
+                  userId: userId,
+                  loginWith: data.loginWith
+                },
+                process.env.JWT_KEY
               );
+
+              return this.apiRes.successResData(res, 'Login Successfully', {
+                token: token,
+                user: data
+              });
             } else {
-              return this.apiRes.unauthorizedRes(
-                res,
-                "Invalid password"
-              );
+              return this.apiRes.unauthorizedRes(res, 'Invalid password');
             }
           });
         }
       } else {
-        this.apiRes.notFoundRes(res, "User not found");
+        this.apiRes.notFoundRes(res, 'User not found');
       }
     });
   };
@@ -233,24 +222,21 @@ class LoginController {
 
     const { userId, loginWith, password } = req.body;
 
-    if (loginWith == "phone") {
+    if (loginWith == 'phone') {
       User.find({
         loginWith: loginWith,
         phone: userId,
         userId: userId,
-        password: password,
+        password: password
       }).then((data: any) => {
         if (data.length > 0) {
-          this.apiRes.successResData(res, "Valid User", data);
+          this.apiRes.successResData(res, 'Valid User', data);
         } else {
-          this.apiRes.unauthorizedRes(
-            res,
-            "Invalid user Credentials"
-          );
+          this.apiRes.unauthorizedRes(res, 'Invalid user Credentials');
         }
       });
     }
-    if(loginWith === "google"){
+    if (loginWith === 'google') {
       // TODO : check vaild for google account
     }
   };

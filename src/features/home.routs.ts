@@ -1,11 +1,11 @@
-import { NextFunction, Request, Response } from "express";
-import * as express from "express";
+import { Request, Response } from 'express';
+import express = require('express');
 
-var router : express.Router = express.Router();
+var router: express.Router = express.Router();
 
 /* GET home page. */
-router.get("", (req: Request, res: Response, next: NextFunction) => {
-  res.send("Welcome to Soldkart");
+router.get('', (req: Request, res: Response) => {
+  res.send('Welcome to Soldkart');
 });
 
 export default router;

@@ -1,7 +1,7 @@
-import * as express from "express";
-import AdsPostValidator from "./adsPost.validator";
-import AdsPostController from "./adsPost.controller";
-import { upload } from "../../utils/file.utils";
+import express = require('express');
+import AdsPostValidator from './adsPost.validator';
+import AdsPostController from './adsPost.controller';
+import { upload } from '../../utils/file.utils';
 
 class AdsPostRoute {
   public express: express.Application;
@@ -21,47 +21,38 @@ class AdsPostRoute {
     // );
 
     this.express.post(
-      "/uploadImages",
-      upload.array("imageUrl", 4),
+      '/uploadImages',
+      upload.array('imageUrl', 4),
       this.controller.uploadPostImages
     );
 
-
-    this.express.post(
-      "/savePost",
-      this.validator.savePost,
-      this.controller.savePost
-    );
+    this.express.post('/savePost', this.validator.savePost, this.controller.savePost);
 
     this.express.patch(
-      "/updatePost",
+      '/updatePost',
       // this.validator.savePost,
       this.controller.updatePost
     );
 
-    this.express.post(
-      "/getPost",
-      this.controller.getPost
-    );
+    this.express.post('/getPost', this.controller.getPost);
 
     this.express.post(
-      "/getPostByUser",
+      '/getPostByUser',
       this.validator.getPostByUserId,
       this.controller.getPostByUser
     );
 
     this.express.post(
-      "/addViewAction",
+      '/addViewAction',
       this.validator.addUserReactionValidation,
       this.controller.addViewReaction
     );
 
     this.express.post(
-      "/addLikeAction",
+      '/addLikeAction',
       this.validator.addUserReactionValidation,
       this.controller.addLikeAction
     );
-
   }
 }
 

@@ -1,17 +1,17 @@
-const multer = require("multer");
-const path =  require('path');
+const multer = require('multer');
+const path = require('path');
 
 // const date = new Date().toISOString().substring(0, 10) + "_";
-const maxsize = 1024 * 1024 * 5;  // max size 5mb
+const maxsize = 1024 * 1024 * 5; // max size 5mb
 
 let storage = multer.diskStorage({
-  destination: function(req, file, callback) {
-    callback(null, "./upload/ads_images");
-},
-  
-  filename: function (req, file, callback) {
-    callback(null, `ads_image_${Date.now()}${path.extname(file.originalname)}`);  
+  destination: function (req, file, callback) {
+    callback(null, './upload/ads_images');
   },
+
+  filename: function (req, file, callback) {
+    callback(null, `ads_image_${Date.now()}${path.extname(file.originalname)}`);
+  }
 });
 
 // let fileFilter = (req, file, cb) => {
@@ -23,7 +23,7 @@ let storage = multer.diskStorage({
 // };
 
 let adsUpload = multer({
-  storage: storage,
+  storage: storage
   // limits: {
   //   fileSize: maxsize,
   // },

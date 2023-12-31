@@ -1,6 +1,6 @@
-import ResponseService from "../../services/response.service";
-import AdsPostSchema from "../../schema/adsPost.schema";
-import mongoose from "mongoose";
+import ResponseService from '../../services/response.service';
+import AdsPostSchema from '../../schema/adsPost.schema';
+import mongoose from 'mongoose';
 
 class AdsPostService {
   public apiRes = new ResponseService();
@@ -9,11 +9,11 @@ class AdsPostService {
   public async getPostByUserId(
     uid: string,
     type: string,
-    mainCats?: Array<string>,
-    subCats?: Array<string>,
-    brands? : Array<string>,
-    price? : any,
-    skipPostId? : string,
+    mainCats: Array<string> | null,
+    subCats?: Array<string> | null,
+    brands?: Array<string> | null,
+    price?: any | null,
+    skipPostId?: string
   ): Promise<any> {
     try {
       const filter: any = [];
@@ -22,9 +22,9 @@ class AdsPostService {
         filter.push({
           $match: {
             mainCatId: {
-              $in: mainCats.map((id: any) => new mongoose.Types.ObjectId(id)),
-            },
-          },
+              $in: mainCats.map((id: any) => new mongoose.Types.ObjectId(id))
+            }
+          }
         });
       }
 
@@ -32,9 +32,9 @@ class AdsPostService {
         filter.push({
           $match: {
             subCatId: {
-              $in: subCats.map((id: any) => new mongoose.Types.ObjectId(id)),
-            },
-          },
+              $in: subCats.map((id: any) => new mongoose.Types.ObjectId(id))
+            }
+          }
         });
       }
 
@@ -42,9 +42,9 @@ class AdsPostService {
         filter.push({
           $match: {
             brandId: {
-              $in: brands.map((id: any) => new mongoose.Types.ObjectId(id)),
-            },
-          },
+              $in: brands.map((id: any) => new mongoose.Types.ObjectId(id))
+            }
+          }
         });
       }
 
@@ -52,42 +52,40 @@ class AdsPostService {
         filter.push({
           $match: { price: { $gt: price.min } }
         });
-        if(price.max){
+        if (price.max) {
           filter.push({
-            $match: { price: { $lt:price.max } }
+            $match: { price: { $lt: price.max } }
           });
         }
       }
 
-      if(skipPostId){
+      if (skipPostId) {
         filter.push({
           $match: { _id: { $ne: new mongoose.Types.ObjectId(skipPostId) } }
         });
       }
 
-
       // this is for if request for MyAds
-      type === "myads" &&
-        filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
+      type === 'myads' && filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
 
       filter.push({
         $lookup: {
-          from: "users",
-          localField: "uid",
-          foreignField: "_id",
-          as: "uid",
-        },
+          from: 'users',
+          localField: 'uid',
+          foreignField: '_id',
+          as: 'uid'
+        }
       });
 
       filter.push({
         $project: {
           title: 1,
-          postId : 1,
+          postId: 1,
           userInfo: {
-            _id: { $arrayElemAt: ["$uid._id", 0] },
-            name: { $arrayElemAt: ["$uid.name", 0] },
-            profileImage: { $arrayElemAt: ["$uid.profileImage", 0] },
-            status: { $arrayElemAt: ["$uid.status", 0] },
+            _id: { $arrayElemAt: ['$uid._id', 0] },
+            name: { $arrayElemAt: ['$uid.name', 0] },
+            profileImage: { $arrayElemAt: ['$uid.profileImage', 0] },
+            status: { $arrayElemAt: ['$uid.status', 0] }
           },
           description: 1,
           imageUrl: 1,
@@ -98,19 +96,19 @@ class AdsPostService {
           brandId: 1,
           additionalDetails: 1,
           isActive: 1,
-          views: { $size: "$views" },
+          views: { $size: '$views' },
           isLike: {
-            $in: [new mongoose.Types.ObjectId(uid), "$likes"],
+            $in: [new mongoose.Types.ObjectId(uid), '$likes']
           },
           createdAt: 1,
           updatedAt: 1,
           isSoldOut: 1,
-          isDeleted: 1,
-        },
+          isDeleted: 1
+        }
       });
 
       // this is for if request for favorites only
-      type === "favorites" && filter.push({ $match: { isLike: true } });
+      type === 'favorites' && filter.push({ $match: { isLike: true } });
 
       const postList = await this.adsPostSchema.aggregate(filter);
 
@@ -120,36 +118,31 @@ class AdsPostService {
     }
   }
 
-  public async getPostById(
-    id: string,
-    uid: string,
-    type: string,
-  ): Promise<any> {
+  public async getPostById(id: string, uid: string, type: string): Promise<any> {
     try {
       const filter: any = [];
 
       // this is for if request for MyAds
-      type === "myads" &&
-        filter.push({ $match: { _id: new mongoose.Types.ObjectId(id) } });
+      type === 'myads' && filter.push({ $match: { _id: new mongoose.Types.ObjectId(id) } });
 
       filter.push({
         $lookup: {
-          from: "users",
-          localField: "uid",
-          foreignField: "_id",
-          as: "uid",
-        },
+          from: 'users',
+          localField: 'uid',
+          foreignField: '_id',
+          as: 'uid'
+        }
       });
 
       filter.push({
         $project: {
           title: 1,
-          postId : 1,
+          postId: 1,
           userInfo: {
-            _id: { $arrayElemAt: ["$uid._id", 0] },
-            name: { $arrayElemAt: ["$uid.name", 0] },
-            profileImage: { $arrayElemAt: ["$uid.profileImage", 0] },
-            status: { $arrayElemAt: ["$uid.status", 0] },
+            _id: { $arrayElemAt: ['$uid._id', 0] },
+            name: { $arrayElemAt: ['$uid.name', 0] },
+            profileImage: { $arrayElemAt: ['$uid.profileImage', 0] },
+            status: { $arrayElemAt: ['$uid.status', 0] }
           },
           description: 1,
           imageUrl: 1,
@@ -160,24 +153,24 @@ class AdsPostService {
           brandId: 1,
           additionalDetails: 1,
           isActive: 1,
-          views: { $size: "$views" },
+          views: { $size: '$views' },
           isLike: {
-            $in: [new mongoose.Types.ObjectId(uid), "$likes"],
+            $in: [new mongoose.Types.ObjectId(uid), '$likes']
           },
           createdAt: 1,
           updatedAt: 1,
           isSoldOut: 1,
-          isDeleted: 1,
-        },
+          isDeleted: 1
+        }
       });
 
       // this is for if request for favorites only
-      type === "favorites" && filter.push({ $match: { isLike: true } });
+      type === 'favorites' && filter.push({ $match: { isLike: true } });
       const postList = await this.adsPostSchema.aggregate(filter);
 
       return postList ? postList[0] : null;
     } catch (error) {
-      console.log("🚀 ~ file: adsPost.services.ts:175 ~ AdsPostService ~ error:", error);
+      console.log('🚀 ~ file: adsPost.services.ts:175 ~ AdsPostService ~ error:', error);
       return null;
     }
   }

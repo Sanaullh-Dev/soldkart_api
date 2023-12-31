@@ -1,20 +1,27 @@
 {
-    "compilerOptions": {
-      "sourceMap": true,
-      "target": "es2016",
-      "outDir": "./dist",
-      "baseUrl": "./src",
-      "alwaysStrict": true,
-      "module": "CommonJS",
-      "noImplicitAny": true,
-      "resolveJsonModule":true,
-      "experimentalDecorators": true,
-      "emitDecoratorMetadata": true,
-      "allowSyntheticDefaultImports": false,
-      "moduleResolution": "node",
-      "typeRoots": ["@types",
-        "./node_modules/@types"]
-    },
-    "include": ["src/**/*.ts", "src/services/unUsed/profile_image_upload.js", "src/apiValue.ts", "src/services/s3Upload1.service.js"],
-    "exclude": ["node_modules"]
-  }
+  "compilerOptions": {
+    "lib": ["es2023"],
+    "module": "node16",
+    "target": "es2022",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node16",
+    "sourceMap": false,
+    "outDir": "./dist",
+    "baseUrl": "./src",
+    "alwaysStrict": true,
+    "noImplicitAny": true,
+    "resolveJsonModule": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "allowSyntheticDefaultImports": false,
+    "allowJs": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "typeRoots": ["@types", "./node_modules/@types"]
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}

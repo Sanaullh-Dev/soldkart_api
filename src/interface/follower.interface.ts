@@ -1,5 +1,5 @@
 export interface FollowerInterface {
-    _id?: string;
-    userId: string,
-    followerUId : string,
+  _id?: string;
+  userId: string;
+  followerUId: string;
 }

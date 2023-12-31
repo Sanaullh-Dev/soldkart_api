@@ -1,16 +1,14 @@
-import * as express from "express";
-import UserController from "./user.controller";
-import UserValidator from "./user.validator";
-import UserAuth from "../../services/userAuth.service";
-import { uploadS3 } from "../../utils/aws.utils";
-
+import express = require('express');
+import UserController from './user.controller';
+import UserValidator from './user.validator';
+import UserAuth from '../../services/userAuth.service';
+import { uploadS3 } from '../../utils/aws.utils';
 
 class UserRoute {
-  public express: express.Application;  
+  public express: express.Application;
   public controller = new UserController();
   public validator = new UserValidator();
   public userAuth = new UserAuth();
-  
 
   constructor() {
     this.express = express();
@@ -19,29 +17,29 @@ class UserRoute {
 
   private initializeRoutes(): void {
     this.express.post(
-      "/getUserData",
+      '/getUserData',
       this.validator.getUserDataValidation,
-      // this.userAuth.verifyToken,
+      // this.userAuth.userAuthToken,
       this.controller.getUserData
     );
 
     this.express.post(
-      "/saveUserData",
+      '/saveUserData',
       // this.validator.savePost,
-      // this.userAuth.verifyToken,
+      // this.userAuth.userAuthToken,
       this.controller.saveUserData
     );
 
     this.express.put(
-      "/uploadProfile",
-      uploadS3.array("imageUrl", 1),
+      '/uploadProfile',
+      uploadS3.array('imageUrl', 1),
       this.controller.uploadProfile
     );
 
     this.express.post(
-      "/addFollowing",
+      '/addFollowing',
       this.validator.following,
-      // this.userAuth.verifyToken,
+      // this.userAuth.userAuthToken,
       this.controller.addFollowing
     );
   }

@@ -17,12 +17,10 @@
 //   }
 // };
 
-
 // s3.createBucket(params, function(err, data) {
 //   if (err) console.log(err, err.stack);
 //   else console.log('Bucket Created Successfully', data.Location);
 // });
-
 
 // const uploadFile = (fileName) => {
 //   // Read content from the file
@@ -44,11 +42,6 @@
 //   });
 // };
 
-
-
-
-
-
 // let s3Client = new S3Client({
 //   region: "ap-south-1",
 //   credentials: {
@@ -58,7 +51,7 @@
 // });
 
 // let uploadS3 = multer({
-//   Storage : multerS3({      
+//   Storage : multerS3({
 //     s3 : s3Client,
 //     bucket: "soldkart-store",
 //     metadata: function (req: any, file: any, cb: any) {
@@ -66,7 +59,7 @@
 //     },
 //     key: function (req: any, file: any, cb: any) {
 //       cb(null, Date.now().toString())
-//     }    
+//     }
 //   })
 // });
 
