@@ -9,27 +9,28 @@ class ChatService {
   public chatRoom = ChatRoomSchema;
   public chats = ChatsSchema;
 
-  public userAuth(token: string) {
-    console.log('🚀 ~ file: chat.service.ts:4 ~ ChatService ~ userAuth ~ token:', token);
-    // var data = { status: false, message: "Internal Server Error" };
-    // return res.status(500).json(data);
-    return true;
+  public async resetUserStatus() {
+    await this.user.updateMany({
+      $set: { status: defaultValue.offline }
+    });
+    return;
   }
 
-  public async onUserConnect(socket: any) {
+  public async updateUserStatus(socket: any, userStatus: string): Promise<boolean> {
     try {
       const connUserId = socket.handshake.query.userId;
-      console.log('🚀 ~ file: chat.service.ts:20 ', connUserId);
-      const dd = await this.user.findByIdAndUpdate(
+      const lastOnline = userStatus === defaultValue.offline ? Date.now() : null;
+      const userData = await this.user.findByIdAndUpdate(
         connUserId,
         {
-          $set: { status: defaultValue.online, lastOnline: '' }
+          $set: { status: userStatus, lastOnline }
         },
         { new: true }
       );
-      console.log('🚀 ~ file: chat.service.ts:41 ~ ChatService ~ onUserConnect ~ dd:', dd);
-      return;
-    } catch (error) {}
+      return userData ? true : false;
+    } catch (error) {
+      return false;
+    }
   }
 
   public async onUserDisconnect(socket: any) {

@@ -8,8 +8,9 @@ var ChatRoomSchema = new mongoose.Schema(
     sellerId: { type: mongoose.Types.ObjectId, ref: 'User' },
     blockBy: { type: mongoose.Types.ObjectId, ref: 'User' },
     isBlock: { type: Boolean, default: false },
-    isDelete: { type: Boolean, default: false },
-    isSoldOut: { type: Boolean, default: false }
+    isDeleteBuyer: { type: Boolean, default: false },
+    isDeleteSeller: { type: Boolean, default: false },
+    addedImport: [{ type: mongoose.Types.ObjectId, ref: 'User' }]
   },
   { timestamps: true }
 );

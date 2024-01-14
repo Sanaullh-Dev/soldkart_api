@@ -17,7 +17,7 @@ var UserSchema = new mongoose.Schema(
     isDelete: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
     status: { type: String, default: 'offline' },
-    lastOnline: { type: String, default: '' }
+    lastOnline: { type: Date, default: null }
   },
   { timestamps: true }
 );

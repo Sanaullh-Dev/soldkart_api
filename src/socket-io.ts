@@ -1,8 +1,8 @@
 import { Server, Socket } from 'socket.io';
 import ChatService from './services/chat.service';
-import UserAuth from './services/userAuth.service';
-
+import UserAuth from './middleware/userAuth.middleware';
 import { Server as HttpServer } from 'http';
+import { defaultValue } from './constant/defaultValues';
 
 export class SocketIO {
   public io!: Server;
@@ -29,10 +29,7 @@ export class SocketIO {
     this.io.use(async (socket: any, next: any) => {
       console.log('🚀🚀🚀 connected Socket', socket.id);
       const token = socket.handshake.headers['authorization'];
-      console.log('🚀 ~ file: socket-conn.ts:17 ~ io.use ~ token:', token);
       const res = await this.userAuth.verifyToken(token);
-      // const res = await this.chatService.userAuth(token);
-      console.log('🚀 ~ file: socket-io.ts:32 ~ SocketIO ~ this.io.use ~ res:', res);
       if (res) {
         return next();
       }
@@ -43,16 +40,16 @@ export class SocketIO {
   public connectionEvents() {
     this.io.on('connection', (socket: Socket) => {
       console.log('A user connected socket Id', socket.id);
-      this.chatService.onUserConnect(socket);
+      this.chatService.updateUserStatus(socket, defaultValue.online);
 
-      socket.on('disconnect', function (_socket: any) {
+      socket.on('disconnect', (_socket: any) => {
         console.log('user disconnected');
-        // this.chatService.onUserDisconnect(socket);
+        this.chatService.updateUserStatus(_socket, defaultValue.offline);        
       });
 
       socket.on('reconnect', (socket: any) => {
         console.log('reconnect');
-        this.chatService.onUserConnect(socket);
+        this.chatService.updateUserStatus(socket, defaultValue.online);
       });
 
       this.chatMessagesEvent(socket);

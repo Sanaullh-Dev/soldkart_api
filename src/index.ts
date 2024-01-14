@@ -1,6 +1,7 @@
 import * as http from 'http';
 import App from './app';
 import { SocketIO } from './socket-io';
+import ChatService from './services/chat.service';
 
 const port = process.env.PORT_DEV || 8080;
 
@@ -15,6 +16,8 @@ httpServer.on('listening', function (): void {
   const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr?.port}`;
 
   console.log(`🚀 Listening on ${bind}`);
+  const chatService = new ChatService();
+  chatService.resetUserStatus();
 });
 
 export default App;

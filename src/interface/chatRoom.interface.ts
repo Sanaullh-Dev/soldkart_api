@@ -6,5 +6,5 @@ export interface ChatRoomInterface {
   blockBy?: string;
   isBlock: boolean;
   isDelete: boolean;
-  isSoldOut: boolean;
+  addedImport?: Array<string>;
 }

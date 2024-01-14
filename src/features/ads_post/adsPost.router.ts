@@ -1,4 +1,5 @@
 import express = require('express');
+import UserAuthMiddleware from '../../middleware/userAuth.middleware';
 import AdsPostValidator from './adsPost.validator';
 import AdsPostController from './adsPost.controller';
 import { upload } from '../../utils/file.utils';
@@ -7,6 +8,7 @@ class AdsPostRoute {
   public express: express.Application;
   public controller = new AdsPostController();
   public validator = new AdsPostValidator();
+  public userAuth = new UserAuthMiddleware();
 
   constructor() {
     this.express = express();
@@ -22,6 +24,7 @@ class AdsPostRoute {
 
     this.express.post(
       '/uploadImages',
+      this.userAuth.userAuthToken,
       upload.array('imageUrl', 4),
       this.controller.uploadPostImages
     );
@@ -30,6 +33,7 @@ class AdsPostRoute {
 
     this.express.patch(
       '/updatePost',
+      this.userAuth.userAuthToken,
       // this.validator.savePost,
       this.controller.updatePost
     );
@@ -38,18 +42,21 @@ class AdsPostRoute {
 
     this.express.post(
       '/getPostByUser',
+      this.userAuth.userAuthToken,
       this.validator.getPostByUserId,
       this.controller.getPostByUser
     );
 
     this.express.post(
       '/addViewAction',
+      this.userAuth.userAuthToken,
       this.validator.addUserReactionValidation,
       this.controller.addViewReaction
     );
 
     this.express.post(
       '/addLikeAction',
+      this.userAuth.userAuthToken,
       this.validator.addUserReactionValidation,
       this.controller.addLikeAction
     );

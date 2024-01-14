@@ -14,5 +14,5 @@ export interface UserInterface {
   isDelete: boolean;
   isActive: boolean;
   status: string;
-  lastOnline: string;
+  lastOnline: Date;
 }

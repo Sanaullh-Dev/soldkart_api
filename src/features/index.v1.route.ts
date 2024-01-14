@@ -4,6 +4,7 @@ import LoginRoute from './login/login.router';
 import UserRoute from './user/user.router';
 import Home from './home.routs';
 import adsPostRouter from './ads_post/adsPost.router';
+import chatRoute from './chats/chat.route';
 
 class IndexRouteV1 {
   public express: express.Application;
@@ -20,6 +21,7 @@ class IndexRouteV1 {
     this.express.use('/login', LoginRoute);
     this.express.use('/ads_post', adsPostRouter);
     this.express.use('/user', UserRoute);
+    this.express.use('/chat', chatRoute);
   }
 }
 

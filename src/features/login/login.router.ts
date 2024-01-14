@@ -43,6 +43,7 @@ class LoginRoute {
     );
 
     this.router.post('/isRegistered', this.validator.loginValidation, this.controller.isRegistered);
+    // this.router.post('/isRegistered', this.controller.isRegistered);
 
     this.router.post(
       '/checkValidUser',

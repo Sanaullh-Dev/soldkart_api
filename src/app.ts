@@ -11,13 +11,13 @@ import * as dotenv from 'dotenv';
 dotenv.config({ path: '.env' });
 
 class App {
-  public express: express.Application;
+  public app: express.Application;
   public port: string | number;
   public apiResponse = new ResponseService();
   public apiValue = new ApiValues();
 
   constructor() {
-    this.express = express();
+    this.app = express();
     this.port = this.apiValue.port;
     this.connectToDatabase();
     this.initializeMiddleware();
@@ -44,35 +44,35 @@ class App {
   }
 
   private initializeMiddleware() {
-    this.express.use(morgan('dev'));
-    this.express.use(express.json());
-    this.express.use(express.urlencoded({ extended: false }));
-    this.express.use(cors());
-    this.express.use(cors({ origin: true, credentials: true }));
-    this.express.use('/upload/ads_images', express.static('upload/ads_images'));
-    this.express.use('/upload/profile_images', express.static('upload/profile_images'));
-    this.express.use('/assets', express.static(path.join(__dirname, 'assets')));
+    this.app.use(morgan('dev'));
+    this.app.use(express.json());
+    this.app.use(express.urlencoded({ extended: true }));
+    this.app.use(cors());
+    this.app.use(cors({ origin: true, credentials: true }));
+    this.app.use('/upload/ads_images', express.static('upload/ads_images'));
+    this.app.use('/upload/profile_images', express.static('upload/profile_images'));
+    this.app.use('/assets', express.static(path.join(__dirname, 'assets')));
   }
 
   private routes(): void {
     // user route
-    this.express.use('/api/v1', IndexRouteV1);
+    this.app.use('/api/v1', IndexRouteV1);
 
-    this.express.get('/', (_req, res) => {
+    this.app.get('/', (_req, res) => {
       res.send('Welcome to Soldkart');
     });
 
-    this.express.use((error: any, _req: Request, res: Response) => {
+    this.app.use((error: any, _req: Request, res: Response) => {
       if (error.name == 'UnauthorizedError') {
         return this.apiResponse.unauthorizedRes(res, error.message);
       }
     });
 
     // throw 404 if URL not found
-    this.express.all('*', (_req: Request, res: Response) => {
+    this.app.all('*', (_req: Request, res: Response) => {
       return this.apiResponse.notFoundRes(res, 'Page not found');
     });
   }
 }
 
-export default new App().express;
+export default new App().app;

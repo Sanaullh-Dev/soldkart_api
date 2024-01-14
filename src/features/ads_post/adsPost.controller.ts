@@ -12,7 +12,6 @@ import ApiValues from '../../apiValue';
 
 class AdsPostController {
   public apiRes = new ResponseService();
-  public adsPostSchema = AdsPostSchema;
   public s3UploadService = new S3UploadService();
   public adsPostService = new AdsPostService();
   public apiValue = new ApiValues();
@@ -145,7 +144,7 @@ class AdsPostController {
         return this.apiRes.validationErrorRes(res, error.array());
       }
 
-      const postList = await this.adsPostSchema.find().populate('uid', 'name profileImage status');
+      const postList = await AdsPostSchema.find().populate('uid', 'name profileImage status');
 
       return this.apiRes.successResData(res, 'Post List send successfully', postList);
     } catch (error) {
@@ -161,6 +160,7 @@ class AdsPostController {
       }
 
       const { uid, type, mainCats, subCats, brands, price } = req.body;
+
       const postList = await this.adsPostService.getPostByUserId(
         uid,
         type,
@@ -186,7 +186,7 @@ class AdsPostController {
 
       const { userId, postId } = req.body;
 
-      const postData: AdsPostInterface | null = await this.adsPostSchema.findByIdAndUpdate(postId, {
+      const postData: AdsPostInterface | null = await AdsPostSchema.findByIdAndUpdate(postId, {
         $addToSet: { views: userId }
       });
 
@@ -251,7 +251,7 @@ class AdsPostController {
       const { uid, id, status } = req.body;
       const data = status ? { $addToSet: { likes: uid } } : { $pull: { likes: uid } };
 
-      await this.adsPostSchema.findByIdAndUpdate(id, data);
+      await AdsPostSchema.findByIdAndUpdate(id, data);
 
       return this.apiRes.successRes(res, 'Post List send successfully');
     } catch (error) {

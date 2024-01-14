@@ -1,7 +1,7 @@
 import express = require('express');
 import UserController from './user.controller';
 import UserValidator from './user.validator';
-import UserAuth from '../../services/userAuth.service';
+import UserAuth from '../../middleware/userAuth.middleware';
 import { uploadS3 } from '../../utils/aws.utils';
 
 class UserRoute {
@@ -18,28 +18,29 @@ class UserRoute {
   private initializeRoutes(): void {
     this.express.post(
       '/getUserData',
+      this.userAuth.userAuthToken,
       this.validator.getUserDataValidation,
-      // this.userAuth.userAuthToken,
       this.controller.getUserData
     );
 
     this.express.post(
       '/saveUserData',
+      this.userAuth.userAuthToken,
       // this.validator.savePost,
-      // this.userAuth.userAuthToken,
       this.controller.saveUserData
     );
 
     this.express.put(
       '/uploadProfile',
+      this.userAuth.userAuthToken,
       uploadS3.array('imageUrl', 1),
       this.controller.uploadProfile
     );
 
     this.express.post(
       '/addFollowing',
+      this.userAuth.userAuthToken,
       this.validator.following,
-      // this.userAuth.userAuthToken,
       this.controller.addFollowing
     );
   }
