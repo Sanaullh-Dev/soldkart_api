@@ -24,11 +24,24 @@ class ChatRoute {
       this.controller.createChatRoom
     );
 
+    this.router.get(
+      '/getChatRooms',
+      this.userAuth.userAuthToken,
+      this.controller.getChatRooms
+    )
+
     this.router.patch(
-      '/editChatRoom',
+      '/updateChatRoom',
       this.userAuth.userAuthToken,
       this.validator.createChatRoom,
       this.controller.updateChatRoom
+    );
+
+    this.router.post(
+      '/getChatDetails',
+      this.userAuth.userAuthToken,
+      this.validator.getChats,
+      this.controller.getChatDetails
     );
   }
 }

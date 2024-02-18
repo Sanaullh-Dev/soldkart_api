@@ -26,14 +26,9 @@ class UserAuthMiddleware {
   public userAuthToken = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const authHeader = req.headers.authorization;
-      console.log(
-        '🚀 ~ file: userAuth.middleware.ts:11 ~ UserAuthMiddleware ~ userAuthToken= ~ authHeader:',
-        authHeader
-      );
       if (authHeader) {
         const theToken = req.headers.authorization!.split('Bearer ')[1];
         jwt.verify(theToken, process.env.JWT_KEY, (err: any, user: any) => {
-          console.log('🚀 ~ UserAuthMiddleware ~ jwt.verify ~ user:', user);
           if (err) {
             return this.apiRes.unauthorizedRes(res, 'Invalid Token provide');
           } else {

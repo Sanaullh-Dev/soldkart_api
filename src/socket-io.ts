@@ -44,7 +44,7 @@ export class SocketIO {
 
       socket.on('disconnect', (_socket: any) => {
         console.log('user disconnected');
-        this.chatService.updateUserStatus(_socket, defaultValue.offline);        
+        this.chatService.updateUserStatus(_socket, defaultValue.offline);
       });
 
       socket.on('reconnect', (socket: any) => {
@@ -57,9 +57,8 @@ export class SocketIO {
   }
 
   public chatMessagesEvent(socket: Socket) {
-    socket.on('send-text', async function (msgData: any) {
-      console.log('🚀 ~ file: socket-conn.ts:69', msgData, socket.handshake.query.userId);
-      socket.emit('chat message', 'hi');
+    socket.on('send-text', (msgData: any) => {
+      this.chatService.onSendText(msgData, socket.handshake.query.userId as string);
     });
   }
 

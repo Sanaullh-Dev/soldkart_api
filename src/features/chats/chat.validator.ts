@@ -8,8 +8,12 @@ class ChatValidator {
 
   public createChatRoom = [
     check('postId', 'Ads Id is Empty').not().isEmpty(),
-    check('buyerId', 'Buyer Id is Empty').not().isEmpty(),
-    check('sellerId', 'Seller Id is Empty').not().isEmpty()
+    // check('buyerId', 'Buyer Id is Empty').not().isEmpty(),
+    // check('sellerId', 'Seller Id is Empty').not().isEmpty()
+  ];
+
+  public getChats = [
+    check('chatRoomId', 'chat Room Id is Empty').not().isEmpty(),
   ];
 }
 
