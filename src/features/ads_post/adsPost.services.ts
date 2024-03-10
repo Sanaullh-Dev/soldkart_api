@@ -65,8 +65,12 @@ class AdsPostService {
         });
       }
 
-      // this is for if request for MyAds
-      type === 'myads' && filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
+      // this is for if request for MyAds else skipping his ads
+      if(type === 'myads'){
+        filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
+      } else {
+        filter.push({ $match: { uid: { $ne: new mongoose.Types.ObjectId(uid) } } });
+      }
 
       filter.push({
         $lookup: {

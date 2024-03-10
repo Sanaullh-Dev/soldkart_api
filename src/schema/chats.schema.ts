@@ -7,7 +7,7 @@ var ChatsSchema = new mongoose.Schema(
     messageType: { type: String, required: true },
     message: { type: String },
     sendBy: { type: mongoose.Types.ObjectId, ref: 'User' },
-    status: { type: String, default: 'sent' }
+    status: { type: String, default: 'send' }
   },
   { timestamps: true }
 );

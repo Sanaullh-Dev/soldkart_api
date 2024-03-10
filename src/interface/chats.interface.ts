@@ -4,4 +4,6 @@ export interface ChatsInterface {
   message: string;
   sendBy: string;
   status: string;
+  createdAt? : Date;
+  updatedAt? : Date;
 }

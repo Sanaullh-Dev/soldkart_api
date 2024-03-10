@@ -3,16 +3,20 @@ import ChatRoomSchema from '../schema/chatRoom.schema';
 import ChatsSchema from '../schema/chats.schema';
 import { ChatRoomInterface } from 'interface/chatRoom.interface';
 import { defaultValue } from '../constant/defaultValues';
+import mongoose from 'mongoose';
+import { ChatsInterface } from 'interface/chats.interface';
 
 class ChatService {
   public user = UserSchema;
   public chatRoom = ChatRoomSchema;
-  public chats = ChatsSchema;
 
   public async resetUserStatus() {
-    await this.user.updateMany({
-      $set: { status: defaultValue.offline }
-    });
+    await this.user.updateMany(
+      { status: { $ne: defaultValue.offline } },
+      {
+        $set: { status: defaultValue.offline }
+      }
+    );
     return;
   }
 
@@ -76,17 +80,16 @@ class ChatService {
   }
 
   public async insertChats(msgData: any, chatRoomId: string, sendBy: string) {
-    console.log('🚀 ~ file: chat.service.ts:86 ~ ChatService ~ insertChats ~ sendBy:', sendBy);
     try {
-      const { messageType, message, sendBy } = msgData;
+      const { messageType, message } = msgData;
       const chatData = {
         chatRoomId,
         messageType,
         message,
-        sendBy,
-        status: 'delivered'
+        sendBy: new mongoose.Types.ObjectId(sendBy),
+        status: defaultValue.chatStatus.send
       };
-      const chat = new this.chats(chatData);
+      const chat = new ChatsSchema(chatData);
       await chat.save();
       return chat;
     } catch (error) {
@@ -96,8 +99,33 @@ class ChatService {
 
   public async updateMegStatus(chatId: string, status: string) {
     try {
-      const chat = await this.chats.updateOne({ _id: chatId }, { $set: { status } }, { new: true });
+      const chat = await ChatsSchema.findOneAndUpdate(
+        { _id: chatId },
+        { $set: { status } },
+        { new: true }
+      );
       return chat;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  public async onReadMessage(chatData: ChatsInterface, status: string) {
+    try {
+      const updatedDocuments = await ChatsSchema.find({
+        chatRoomId: new mongoose.Types.ObjectId(chatData.chatRoomId),
+        createdAt: { $lte: chatData.createdAt },
+        status: defaultValue.chatStatus.delivered 
+      });
+      await ChatsSchema.updateMany(
+        {
+          chatRoomId: new mongoose.Types.ObjectId(chatData.chatRoomId),
+          createdAt: { $lte: chatData.createdAt },
+          status: defaultValue.chatStatus.delivered
+        },
+        { $set: { status } }
+      );
+      return updatedDocuments;
     } catch (error) {
       return null;
     }

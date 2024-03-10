@@ -8,7 +8,6 @@ import userSchema from '../../schema/user.schema';
 import mongoose from 'mongoose';
 import adsPostSchema from '../../schema/adsPost.schema';
 import { UserInterface } from '../../interface/user.interface';
-import chatsSchema from '../../schema/chats.schema';
 
 class ChatController {
   public apiRes = new ResponseService();
@@ -26,7 +25,7 @@ class ChatController {
       const buyerId = req.body.userAuthId.id;
 
       const findPost = await adsPostSchema.findOne({ _id: postId });
-      if (!findPost) return this.apiRes.notFoundRes(res, 'Ads Post not found with buyer Id');
+      if (!findPost) return this.apiRes.notFoundRes(res, 'Ads Post not found');
       const sellerId = findPost!.uid.toString();
 
       const userData: Array<UserInterface> = await userSchema.find({
@@ -41,8 +40,8 @@ class ChatController {
       findId = userData.findIndex((item) => item._id?.toString() === sellerId);
       if (findId < 0) return this.apiRes.notFoundRes(res, 'Seller User Id not found');
 
-      const chatRoomData = await chatRoomSchema.find({ postId, buyerId, sellerId });
-      if (chatRoomData.length > 0)
+      const chatRoomData = await chatRoomSchema.findOne({ postId, buyerId, sellerId });
+      if (chatRoomData)
         return this.apiRes.successResData(res, 'Already this chat room added', chatRoomData);
 
       const roomData = await chatRoomSchema.create({ postId, buyerId, sellerId });
@@ -101,25 +100,12 @@ class ChatController {
         return this.apiRes.validationErrorRes(res, error.array());
       }
 
-      const userId = new mongoose.Types.ObjectId(req.body.userAuthId.id);
-
-      let list: any = await chatRoomSchema
-        .find({
-          $or: [{ buyerId: userId }, { sellerId: userId }],
-          deleteUid: { $nin: [userId] } // here skipping all record where userId in deleteUid list
-        })
-        .populate('postId', 'title imageUrl price location isSoldOut isDeleted')
-        .populate('buyerId', 'name profileImage status lastOnline')
-        .populate('sellerId', 'name profileImage status lastOnline')
-        .lean();
-
-      list = list.map((room: any) => {
-        return { ...room, lastMessage: 'Hello this last message' };
-      });
-
-      return this.apiRes.successResData(res, 'Get Chat room successfully', list);
+      const resData = await this.chatServices.getChatRoom(req.body.userAuthId.id);
+      
+      if (resData.status) {
+        return this.apiRes.successResData(res, 'Get Chat room successfully', resData.list);
+      }
     } catch (error) {
-      console.log('🚀 ~ ChatController ~ getChatRooms= ~ error:', error);
       this.apiRes.errorResponse(res, 'Something Wrong in Sign Up');
     }
   };
@@ -132,18 +118,27 @@ class ChatController {
         return this.apiRes.validationErrorRes(res, error.array());
       }
 
-      const { chatRoomId } = req.body;      
-
-      const chatsList = await chatsSchema.find({ chatRoomId });      
+      const { chatRoomId } = req.body;
+      const chatsData = await this.chatServices.getChatDetails(chatRoomId);
       
-      return this.apiRes.successResData(res, 'Chats get successfully', chatsList);
+      if (chatsData.status) {
+        const chatRoomData: any = await this.chatServices.getChatRoom(
+          req.body.userAuthId.id,
+          chatRoomId
+        );
 
+        return chatRoomData.status
+          ? this.apiRes.successResData(res, 'Chats get successfully', {
+              chatsList: chatsData.chatsList,
+              chatRoomData: chatRoomData.list
+            })
+          : this.apiRes.notFoundRes(res, 'Chat room Data not found');
+      }
+      return this.apiRes.errorResponse(res, 'Something went Wrong');
     } catch (error) {
-      this.apiRes.errorResponse(res, 'Something Wrong');
+      this.apiRes.errorResponse(res, 'Something went Wrong');
     }
   };
-
-
 }
 
 export default ChatController;
