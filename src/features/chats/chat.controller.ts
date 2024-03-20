@@ -1,5 +1,5 @@
 import { validationResult } from 'express-validator';
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 
 import ResponseService from '../../services/response.service';
 import ChatServices from './chat.services';
@@ -8,10 +8,16 @@ import userSchema from '../../schema/user.schema';
 import mongoose from 'mongoose';
 import adsPostSchema from '../../schema/adsPost.schema';
 import { UserInterface } from '../../interface/user.interface';
+import { readFile, deleteLocalFiles } from '../../utils/file.utils';
+import { s3UploadFile } from '../../utils/aws.utils';
+import ApiValues from '../../apiValue';
+import { ChatMessage } from '../../interface/chatMessage.interface';
+import { socketIoObj } from '../../index';
 
 class ChatController {
   public apiRes = new ResponseService();
   public chatServices = new ChatServices();
+  public apiValue = new ApiValues();
 
   public createChatRoom = async (req: Request, res: Response) => {
     try {
@@ -101,7 +107,7 @@ class ChatController {
       }
 
       const resData = await this.chatServices.getChatRoom(req.body.userAuthId.id);
-      
+
       if (resData.status) {
         return this.apiRes.successResData(res, 'Get Chat room successfully', resData.list);
       }
@@ -120,7 +126,7 @@ class ChatController {
 
       const { chatRoomId } = req.body;
       const chatsData = await this.chatServices.getChatDetails(chatRoomId);
-      
+
       if (chatsData.status) {
         const chatRoomData: any = await this.chatServices.getChatRoom(
           req.body.userAuthId.id,
@@ -137,6 +143,44 @@ class ChatController {
       return this.apiRes.errorResponse(res, 'Something went Wrong');
     } catch (error) {
       this.apiRes.errorResponse(res, 'Something went Wrong');
+    }
+  };
+
+  public sendImage = async (req: Request, res: Response, next: NextFunction) => {
+    var filesPath: any = [];
+    try {
+      const chatData: ChatMessage = req.body;
+      const files: any = req.files;
+
+      if (files.length > 0) {
+        const file = files[0];
+        var filePath = file.destination + '\\' + file.filename;
+        const bufferData = readFile(filePath);
+        const s3Url = await s3UploadFile(
+          `${this.apiValue.currentEnv}/chat_assets/${chatData.chatroomId}/${file.originalname}`,
+          file.mimetype,
+          bufferData
+        );
+        if (s3Url !== '') {
+          filesPath.push(filePath);
+
+          const chatMessage  = await this.chatServices.onSendMessage(
+            { ...chatData, message: s3Url },
+            req.body.userAuthId.id
+          );
+
+          if (chatMessage) {
+            socketIoObj.sendImageMessage(chatData, chatMessage.toObject());
+            return this.apiRes.successRes(res, 'Image uploaded successfully');
+          }
+        }
+      }
+
+      return this.apiRes.errorResponse(res, 'Image not uploaded');
+    } catch (error) {
+      next(error);
+    } finally {
+      deleteLocalFiles(filesPath);
     }
   };
 }

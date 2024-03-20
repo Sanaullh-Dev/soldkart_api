@@ -1,13 +1,13 @@
 import * as http from 'http';
 import App from './app';
 import { SocketIO } from './socket-io';
-import ChatService from './services/chat.service';
+import ChatServices from './features/chats/chat.services';
 
 const port = process.env.PORT_DEV || 8080;
 
 App.set('port', port);
-const httpServer = http.createServer(App);
-new SocketIO(httpServer);
+ const httpServer = http.createServer(App);
+export const socketIoObj = new SocketIO(httpServer);
 
 httpServer.listen(port);
 
@@ -16,7 +16,7 @@ httpServer.on('listening', function (): void {
   const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr?.port}`;
 
   console.log(`🚀 Listening on ${bind}`);
-  const chatService = new ChatService();
+  const chatService = new ChatServices();
   chatService.resetUserStatus();
 });
 
