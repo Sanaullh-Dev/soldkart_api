@@ -14,5 +14,10 @@ export const defaultValue = {
     send : "send",
     delivered : "delivered",
     read : "read"
+  },
+  adsType: {
+    myAds: 'myAds',
+    otherAds: 'otherAds',
+    favorites : "favorites"
   }
 };

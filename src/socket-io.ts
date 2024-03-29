@@ -59,7 +59,7 @@ export class SocketIO {
       this.chatMessagesEvent(socket);
     });
   }
-  
+
   public chatMessagesEvent(socket: Socket) {
     //* Send-Text Message On
     socket.on(defaultValue.chatEvent.onSendText, async (msgData: any) => {
@@ -78,11 +78,10 @@ export class SocketIO {
       if (msgData.status !== defaultValue.chatStatus.read) {
         var chatData = await this.chatService.updateMegStatus(
           msgData._id,
-          defaultValue.chatStatus.delivered,
-          "Delivered Message"
+          defaultValue.chatStatus.delivered
         );
         if (chatData) {
-          await this.onChangeMessageStatus(chatData, "Delivered Message");
+          await this.onChangeMessageStatus(chatData);
           this.onUpdateChatroom(msgData, chatData);
         }
       }
@@ -90,17 +89,14 @@ export class SocketIO {
 
     // * on Read Message
     socket.on(defaultValue.chatEvent.onReadMessage, async (msgData: any) => {
-      console.log("🚀 ~ SocketIO 9555 ~ socket.on ~ msgData:", msgData);
       if (msgData.status !== defaultValue.chatStatus.read) {
         var chatData = await this.chatService.onReadMessage(msgData, defaultValue.chatStatus.read);
-        console.log("🚀 ~ SocketIO 9888 ~ socket.on ~ chatData:", chatData);
         if (chatData) {
-          this.onChangeMessageStatus(chatData, "On Read Message");
-          // * sending only receiver device to update 
-          if( chatData.sendBy !== socket.handshake.query.userId!.toString())
-          {
+          this.onChangeMessageStatus(chatData);
+          // * sending only receiver device to update
+          if (chatData.sendBy !== socket.handshake.query.userId!.toString()) {
             this.onUpdateChatroom(msgData, chatData);
-          }          
+          }
         }
       }
     });
@@ -108,15 +104,12 @@ export class SocketIO {
 
   // * Emit Data to socket Id for Image is stored to buyer and seller
   public sendImageMessage(msgData: ChatMessage, chatData: ChatRoomInterface) {
-    console.log("🚀 ~ SocketIO 113333 ~ sendImageMessage ~ chatData:", chatData);
-    console.log("🚀 ~ SocketIO 114444 ~ sendImageMessage ~ msgData:", msgData);
     try {
       const sockId = [
         this.userSocketMap.get(msgData.sellerId),
         this.userSocketMap.get(msgData.buyerId)
       ];
 
-      console.log("🚀 ~ SocketIO ~ 12111 sendImageMessage ~ sockId:", sockId);
       if (sockId && sockId.length > 0) {
         sockId.forEach((socketId: any) => {
           if (socketId) {
@@ -146,8 +139,7 @@ export class SocketIO {
   }
 
   // * Emit Data for update status to all user in chat room
-  public onChangeMessageStatus(chatData: any, fromFun : string) {
-    console.log("🚀 ~ SocketIO ~ 15111 onChangeMessageStatus ~ chatData:", fromFun, chatData);
+  public onChangeMessageStatus(chatData: any) {
     const socketId = this.userSocketMap.get(chatData.sendBy.toString());
 
     if (socketId) {
@@ -188,7 +180,7 @@ export class SocketIO {
             userId: msgData.buyerId
           }
         ];
-      }      
+      }
 
       if (userData && userData.length > 0) {
         userData.forEach(async (data: any) => {

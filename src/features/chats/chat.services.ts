@@ -93,13 +93,6 @@ class ChatServices {
         status: { $ne: defaultValue.chatStatus.read }
       });
       
-
-      // unReadMessage.forEach((chat) => {
-      //   if (chat.status !== defaultValue.chatStatus.delivered) {
-      //     this.updateMegStatus(chat._id!, defaultValue.chatStatus.delivered, "unReadMessageCount");
-      //   }
-      // });
-
       return unReadMessage.length;
     } catch (error) {
       return 0;
@@ -118,8 +111,6 @@ class ChatServices {
 
   public async updateUserStatus(socket: any, userStatus: string): Promise<boolean> {
     try {
-      console.log("🚀 ~ ChatServices ~ updateUserStatus ~ userStatus:",
-        socket.handshake.query, userStatus);
       const connUserId = socket.handshake.query.userId;
       const lastOnline = userStatus === defaultValue.offline ? Date.now() : null;
       const userData = await this.user.findByIdAndUpdate(
@@ -129,10 +120,8 @@ class ChatServices {
         },
         { new: true }
       );
-      console.log("🚀 ~ ChatServices ~ updateUserStatus ~ userData:", userData);
       return userData ? true : false;
     } catch (error) {
-      console.log("🚀 ~ ChatServices ~ updateUserStatus ~ error:", error);
       return false;
     }
   }
@@ -140,8 +129,7 @@ class ChatServices {
   public async onUserDisconnect(socket: any) {
     try {
       const connUserId = socket.handshake.query.userId;
-      console.log('🚀 ~ file: chat.service.ts:20 ', connUserId);
-
+      
       await this.user.updateOne(
         { _id: connUserId },
         { $set: { status: defaultValue.offline, lastOnline: new Date() } }
@@ -230,7 +218,7 @@ class ChatServices {
     }
   }
 
-  public async updateMegStatus(chatId: string, status: string, funName : string) {
+  public async updateMegStatus(chatId: string, status: string) {
     try {
       let notEqual = {};
       const messageTy: Array<string> = [
@@ -243,14 +231,11 @@ class ChatServices {
         notEqual = { $nin: messageTy };
       }
       
-      console.log("🚀 ~ ChatServices ~ updateMegStatus ~ notEqual:", funName, notEqual);
-      console.log("🚀 ~ ChatServices ~ updateMegStatus ~ status:", chatId , status);
       const chat = await ChatsSchema.findOneAndUpdate(
         { _id: chatId, status: notEqual },
         { $set: { status } },
         { new: true }
       );
-      console.log("🚀 ~ ChatServices ~ updateMegStatus ~ chat:", chat);
       return chat;
     } catch (error) {
       return null;
@@ -267,7 +252,6 @@ class ChatServices {
         { $set: { status } },
         { new: true }
       );
-      console.log('🚀 ~ ChatServices ~ 264444 onReadMessage ~ updatedDocuments:', updatedDocuments);
       return updatedDocuments;
     } catch (error) {
       return null;

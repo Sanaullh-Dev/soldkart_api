@@ -3,12 +3,14 @@ import { NextFunction, Request, Response } from 'express';
 import ResponseService from '../../services/response.service';
 import { AdsPostInterface } from 'interface/adsPost.interface';
 import AdsPostSchema from '../../schema/adsPost.schema';
+import SearchSchema from '../../schema/search.schema';
 import mongoose from 'mongoose';
 import { readFile, deleteLocalFiles } from '../../utils/file.utils';
 import { s3UploadFile } from '../../utils/aws.utils';
 import S3UploadService from '../../services/s3Upload.service';
 import AdsPostService from './adsPost.services';
 import ApiValues from '../../apiValue';
+import { defaultValue } from '../../constant/defaultValues';
 
 class AdsPostController {
   public apiRes = new ResponseService();
@@ -75,7 +77,12 @@ class AdsPostController {
 
       const update = await AdsPostSchema.findByIdAndUpdate(id, adsData);
       if (update) {
-        const newData = await this.adsPostService.getPostByUserId(uid, type, mainCats, subCats);
+        const newData = await this.adsPostService.getPostByUserId({
+          uid,
+          type,
+          mainCats,
+          subCats
+        });
 
         return this.apiRes.successResData(res, 'Update successfully', newData);
       } else {
@@ -123,7 +130,11 @@ class AdsPostController {
         );
 
         if (postData) {
-          const newData = await this.adsPostService.getPostById(postId, postData._id, 'myads');
+          const newData = await this.adsPostService.getPostById(
+            postId,
+            postData._id,
+            defaultValue.adsType.myAds
+          );
           return this.apiRes.successResData(res, 'Post Updated successfully', newData);
         }
       }
@@ -158,18 +169,17 @@ class AdsPostController {
       if (!error.isEmpty()) {
         return this.apiRes.validationErrorRes(res, error.array());
       }
-
       const { uid, type, mainCats, subCats, brands, price } = req.body;
 
-      const postList = await this.adsPostService.getPostByUserId(
+      const postList = await this.adsPostService.getPostByUserId({
         uid,
-        type,
+        type: type || defaultValue.adsType.otherAds,
         mainCats,
         subCats,
         brands,
         price
-      );
-
+      });
+      
       return this.apiRes.successResData(res, 'Post List send successfully', postList);
     } catch (error) {
       return this.apiRes.catchError(res);
@@ -191,41 +201,30 @@ class AdsPostController {
       });
 
       if (postData) {
-        let similarPost: Array<any> = await this.adsPostService.getPostByUserId(
-          userId,
-          'myads',
-          [postData.mainCatId],
-          [postData.subCatId],
-          [],
-          null,
-          postId
-        );
+        let similarPost: Array<any> = await this.adsPostService.getPostByUserId({
+          uid: userId,
+          type: defaultValue.adsType.myAds,
+          mainCats: [postData.mainCatId],
+          subCats: [postData.subCatId],
+          skipPostId: postData._id
+        });
 
         if (similarPost.length <= 4) {
           similarPost.push(
-            ...(await this.adsPostService.getPostByUserId(
-              userId,
-              'myads',
-              [postData.mainCatId],
-              null,
-              null,
-              null,
-              postId
-            ))
+            ...(await this.adsPostService.getPostByUserId({
+              uid: userId,
+              mainCats: [postData.mainCatId],
+              skipPostId: postId._id
+            }))
           );
         }
 
         if (similarPost.length <= 4) {
           similarPost.push(
-            ...(await this.adsPostService.getPostByUserId(
-              userId,
-              'myads',
-              null,
-              null,
-              null,
-              null,
-              postId
-            ))
+            ...(await this.adsPostService.getPostByUserId({
+              uid: userId,
+              skipPostId: postId
+            }))
           );
         }
 
@@ -248,12 +247,69 @@ class AdsPostController {
         return this.apiRes.validationErrorRes(res, error.array());
       }
 
-      const { uid, id, status } = req.body;
-      const data = status ? { $addToSet: { likes: uid } } : { $pull: { likes: uid } };
+      const { userId, postId, status } = req.body;
+      const data = status ? { $addToSet: { likes: userId } } : { $pull: { likes: userId } };
 
-      await AdsPostSchema.findByIdAndUpdate(id, data);
+      const resData = await AdsPostSchema.findByIdAndUpdate(postId, data);
+      if (resData)
+        return this.apiRes.successRes(
+          res,
+          `Favorites ${status ? 'added' : 'removed'} successfully`
+        );
+      else return this.apiRes.errorResponse(res, 'Favorites not added');
+    } catch (error) {
+      return this.apiRes.catchError(res);
+    }
+  };
 
-      return this.apiRes.successRes(res, 'Post List send successfully');
+  public searchKeywords = async (req: Request, res: Response) => {
+    try {
+      const { keyword } = req.query;
+      const { userAuthId } = req.body;
+
+      let adsData = [];
+
+      if (!keyword) {
+        adsData = await SearchSchema.find({
+          userId: userAuthId.id
+        })
+          .sort({ createdAt: -1 })
+          .limit(10);
+      } else {
+        
+        adsData = await SearchSchema.find({
+          keyword: { $regex: keyword, $options: 'i' }
+        });
+      }
+      if (adsData) {
+        const keywordList = adsData.map((data) => data.keyword);
+        return this.apiRes.successResData(res, 'Keyword List send successfully', keywordList);
+      }
+    } catch (error) {
+      return this.apiRes.catchError(res);
+    }
+  };
+
+  public searchAds = async (req: Request, res: Response) => {
+    try {
+      const { keyword } = req.query;
+      const { userAuthId } = req.body;
+
+      if (!keyword) return this.apiRes.errorResponse(res, 'Keyword not found');
+      else {
+        if (keyword.toString().length > 3) {
+          this.adsPostService.addKeyword(keyword.toString(), userAuthId);
+        }
+
+        const adsData = await this.adsPostService.getPostByUserId({
+          uid: userAuthId.id,
+          type: defaultValue.adsType.otherAds,
+          keyword: keyword.toString()
+        });
+
+        if (adsData) return this.apiRes.successResData(res, 'Post List send successfully', adsData);
+        else return this.apiRes.errorResponse(res, 'Data not found');
+      }
     } catch (error) {
       return this.apiRes.catchError(res);
     }

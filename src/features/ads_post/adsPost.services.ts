@@ -1,21 +1,26 @@
 import ResponseService from '../../services/response.service';
 import AdsPostSchema from '../../schema/adsPost.schema';
+import SearchSchema from '../../schema/search.schema';
 import mongoose from 'mongoose';
+import { defaultValue } from '../../constant/defaultValues';
 
 class AdsPostService {
   public apiRes = new ResponseService();
   public adsPostSchema = AdsPostSchema;
 
-  public async getPostByUserId(
-    uid: string,
-    type: string,
-    mainCats: Array<string> | null,
+  public async getPostByUserId(params : {
+    uid?: string,
+    type?: string,
+    mainCats?: Array<string> | null,
     subCats?: Array<string> | null,
     brands?: Array<string> | null,
     price?: any | null,
-    skipPostId?: string
-  ): Promise<any> {
+    skipPostId?: string,
+    keyword?: string
+  }): Promise<any> {
     try {
+      const { uid, type, mainCats, subCats, brands, price, skipPostId, keyword } = params;
+      const actualType = type || defaultValue.adsType.myAds;
       const filter: any = [];
 
       if (mainCats) {
@@ -65,11 +70,24 @@ class AdsPostService {
         });
       }
 
-      // this is for if request for MyAds else skipping his ads
-      if(type === 'myads'){
-        filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
-      } else {
-        filter.push({ $match: { uid: { $ne: new mongoose.Types.ObjectId(uid) } } });
+      if (keyword) {
+        filter.push({
+          $match: {
+            $or: [
+              { title: { $regex: keyword, $options: 'i' } },
+              { description: { $regex: keyword, $options: 'i' } }
+            ]
+          }
+        });
+      }
+
+      if(uid){
+        // this is for if request for MyAds else skipping his ads
+        if (actualType === defaultValue.adsType.myAds) {
+          filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
+        } else {
+          filter.push({ $match: { uid: { $ne: new mongoose.Types.ObjectId(uid) } } });
+        }
       }
 
       filter.push({
@@ -89,7 +107,8 @@ class AdsPostService {
             _id: { $arrayElemAt: ['$uid._id', 0] },
             name: { $arrayElemAt: ['$uid.name', 0] },
             profileImage: { $arrayElemAt: ['$uid.profileImage', 0] },
-            status: { $arrayElemAt: ['$uid.status', 0] }
+            status: { $arrayElemAt: ['$uid.status', 0] },
+            phone: { $arrayElemAt: ['$uid.phone', 0] }
           },
           description: 1,
           imageUrl: 1,
@@ -112,7 +131,7 @@ class AdsPostService {
       });
 
       // this is for if request for favorites only
-      type === 'favorites' && filter.push({ $match: { isLike: true } });
+      actualType === 'favorites' && filter.push({ $match: { isLike: true } });
 
       const postList = await this.adsPostSchema.aggregate(filter);
 
@@ -127,7 +146,9 @@ class AdsPostService {
       const filter: any = [];
 
       // this is for if request for MyAds
-      type === 'myads' && filter.push({ $match: { _id: new mongoose.Types.ObjectId(id) } });
+      if(type === defaultValue.adsType.myAds) {
+        filter.push({ $match: { _id: new mongoose.Types.ObjectId(id) } });
+      } 
 
       filter.push({
         $lookup: {
@@ -146,7 +167,8 @@ class AdsPostService {
             _id: { $arrayElemAt: ['$uid._id', 0] },
             name: { $arrayElemAt: ['$uid.name', 0] },
             profileImage: { $arrayElemAt: ['$uid.profileImage', 0] },
-            status: { $arrayElemAt: ['$uid.status', 0] }
+            status: { $arrayElemAt: ['$uid.status', 0] },
+            phone: { $arrayElemAt: ['$uid.phone', 0] }
           },
           description: 1,
           imageUrl: 1,
@@ -174,8 +196,22 @@ class AdsPostService {
 
       return postList ? postList[0] : null;
     } catch (error) {
-      console.log('🚀 ~ file: adsPost.services.ts:175 ~ AdsPostService ~ error:', error);
       return null;
+    }
+  }
+
+  public async addKeyword(keyword: string, uid: any): Promise<any> {
+    try {
+      const userId = uid.id ? uid.id : uid;
+
+      const resData = await SearchSchema.updateOne(
+        { keyword },
+        { $addToSet: { userId: userId }, $set: { keyword } },
+        { upsert: true }
+      );
+      return resData;
+    } catch (error) {
+      return;
     }
   }
 }

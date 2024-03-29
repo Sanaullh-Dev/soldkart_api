@@ -47,7 +47,6 @@ const addFile = async (fileName: string, ContentType: string, fileData: Buffer) 
 
     return { status: true };
   } catch (err) {
-    console.log('🚀 ~ file: aws.utils.ts:41 ~ err:', err);
     return { status: false };
   }
 };

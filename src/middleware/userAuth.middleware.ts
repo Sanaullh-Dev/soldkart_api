@@ -44,6 +44,28 @@ class UserAuthMiddleware {
     }
   };
 
+  public userOrGuestAuthToken = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (authHeader) {
+        const theToken = req.headers.authorization!.split('Bearer ')[1];
+        jwt.verify(theToken, process.env.JWT_KEY, (err: any, user: any) => {
+          if (err) {
+            return next();
+          } else {
+            req.body.userAuthId = user;
+            return next();
+          }
+        });
+      } else {
+        req.body.userAuthId = "guest";
+        return next();
+      }
+    } catch (error) {
+      return this.apiRes.errorResponse(res, 'Token Not verify');
+    }
+  };
+
   public async verifyToken(token: string) {
     try {
       const theToken = token.split('Bearer ')[1];

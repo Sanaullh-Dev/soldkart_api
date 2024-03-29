@@ -25,7 +25,6 @@ class S3UploadService {
   //           })
   //       )
 
-  //     console.log("🚀 ~ file: s3Upload.service.ts:26 uploadImage ", data);
   //     return true;
 
   //   } catch (error) {

@@ -93,7 +93,6 @@ class ChatController {
         ? this.apiRes.successRes(res, 'Chat room updated successfully')
         : this.apiRes.errorResponse(res, 'Chat room not updated');
     } catch (error) {
-      console.log('🚀 ~ ChatController ~ updateChatRoom= ~ error:', error);
       this.apiRes.errorResponse(res, 'Something Wrong in Sign Up');
     }
   };

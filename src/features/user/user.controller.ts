@@ -28,7 +28,9 @@ class UserController {
       if (!userData) return this.apiRes.notFoundRes(res, 'User not found');
 
       const followData = await this.userServices.getFollowData(userData._id);
-      const adsData = await this.adsServices.getPostByUserId(id, 'myads', null, null);
+      const adsData = await this.adsServices.getPostByUserId({
+        uid: id
+      });
       const retData = { ...userData, ...followData, adsPosts: adsData };
       return this.apiRes.successResData(res, 'User data send successfully', retData);
     } catch (error) {

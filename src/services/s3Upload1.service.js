@@ -64,7 +64,6 @@
 // });
 
 // function s3Upload() {
-//   console.log("🚀 ~ file: s3Upload.service1.js:13 ~ AWS_S3_ACCESS_KEY:", process.env.NODE_ENV);
 // }
 
 // module.exports = uploadS3;

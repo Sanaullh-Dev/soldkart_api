@@ -42,8 +42,7 @@ class AdsPostRoute {
 
     this.express.post(
       '/getPostByUser',
-      this.userAuth.userAuthToken,
-      this.validator.getPostByUserId,
+      this.userAuth.userOrGuestAuthToken,
       this.controller.getPostByUser
     );
 
@@ -59,6 +58,18 @@ class AdsPostRoute {
       this.userAuth.userAuthToken,
       this.validator.addUserReactionValidation,
       this.controller.addLikeAction
+    );
+
+    this.express.get(
+      '/searchKeyword',
+      this.userAuth.userOrGuestAuthToken,
+      this.controller.searchKeywords
+    );
+
+    this.express.get(
+      '/searchAds',
+      this.userAuth.userOrGuestAuthToken,
+      this.controller.searchAds
     );
   }
 }

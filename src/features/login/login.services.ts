@@ -80,7 +80,6 @@ class LoginServices {
   //       if (res.error) {
   //         return callback(err, null);
   //       } else {
-  //         console.log(res.body);
   //         return callback(null, "Success");
   //       }
   //     });
