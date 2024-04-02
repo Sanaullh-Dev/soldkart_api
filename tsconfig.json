@@ -16,7 +16,7 @@
     "resolveJsonModule": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "allowSyntheticDefaultImports": false,
+    "allowSyntheticDefaultImports": true,
     "allowJs": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

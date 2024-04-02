@@ -8,8 +8,6 @@ import userSchema from '../../schema/user.schema';
 import mongoose from 'mongoose';
 import adsPostSchema from '../../schema/adsPost.schema';
 import { UserInterface } from '../../interface/user.interface';
-import { readFile, deleteLocalFiles } from '../../utils/file.utils';
-import { s3UploadFile } from '../../utils/aws.utils';
 import ApiValues from '../../apiValue';
 import { ChatMessage } from '../../interface/chatMessage.interface';
 import { socketIoObj } from '../../index';
@@ -146,25 +144,16 @@ class ChatController {
   };
 
   public sendImage = async (req: Request, res: Response, next: NextFunction) => {
-    var filesPath: any = [];
     try {
       const chatData: ChatMessage = req.body;
       const files: any = req.files;
 
       if (files.length > 0) {
-        const file = files[0];
-        var filePath = file.destination + '\\' + file.filename;
-        const bufferData = readFile(filePath);
-        const s3Url = await s3UploadFile(
-          `${this.apiValue.currentEnv}/chat_assets/${chatData.chatroomId}/${file.originalname}`,
-          file.mimetype,
-          bufferData
-        );
-        if (s3Url !== '') {
-          filesPath.push(filePath);
-
-          const chatMessage  = await this.chatServices.onSendMessage(
-            { ...chatData, message: s3Url },
+        const filePath = files[0].location;
+        
+        if (filePath !== '') {
+          const chatMessage = await this.chatServices.onSendMessage(
+            { ...chatData, message: filePath },
             req.body.userAuthId.id
           );
 
@@ -178,8 +167,6 @@ class ChatController {
       return this.apiRes.errorResponse(res, 'Image not uploaded');
     } catch (error) {
       next(error);
-    } finally {
-      deleteLocalFiles(filesPath);
     }
   };
 }

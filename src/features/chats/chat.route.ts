@@ -3,7 +3,7 @@ import ChatController from './chat.controller';
 import ChatServices from './chat.services';
 import ChatValidator from './chat.validator';
 import UserAuthMiddleware from '../../middleware/userAuth.middleware';
-import { upload } from '../../utils/file.utils';
+import { uploadChatsImageToS3 } from '../../utils/aws.utils';
 
 
 class ChatRoute {
@@ -52,8 +52,8 @@ class ChatRoute {
 
     this.router.post(
       '/sendImage',
-      this.userAuth.userAuthToken, // * this middleware using verify token 
-      upload.array('image', 1),
+      this.userAuth.userAuthToken, // * this middleware using verify token
+      uploadChatsImageToS3.array('image', 1), 
       this.userAuth.userAuthToken, // * this middleware using header token in save user data in body
       this.controller.sendImage
     );

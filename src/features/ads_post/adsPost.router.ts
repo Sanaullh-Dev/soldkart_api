@@ -2,7 +2,7 @@ import express = require('express');
 import UserAuthMiddleware from '../../middleware/userAuth.middleware';
 import AdsPostValidator from './adsPost.validator';
 import AdsPostController from './adsPost.controller';
-import { upload } from '../../utils/file.utils';
+import { uploadSellImageToS3 } from '../../utils/aws.utils';
 
 class AdsPostRoute {
   public express: express.Application;
@@ -25,7 +25,7 @@ class AdsPostRoute {
     this.express.post(
       '/uploadImages',
       this.userAuth.userAuthToken,
-      upload.array('imageUrl', 4),
+      uploadSellImageToS3.array('imageUrl', 4),
       this.controller.uploadPostImages
     );
 

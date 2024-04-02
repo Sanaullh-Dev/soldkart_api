@@ -2,7 +2,7 @@ import express = require('express');
 import UserController from './user.controller';
 import UserValidator from './user.validator';
 import UserAuth from '../../middleware/userAuth.middleware';
-import { uploadS3 } from '../../utils/aws.utils';
+import { uploadProfileToS3 } from '../../utils/aws.utils';
 
 class UserRoute {
   public express: express.Application;
@@ -33,7 +33,7 @@ class UserRoute {
     this.express.put(
       '/uploadProfile',
       this.userAuth.userAuthToken,
-      uploadS3.array('imageUrl', 1),
+      uploadProfileToS3.array('imageUrl', 1),
       this.controller.uploadProfile
     );
 

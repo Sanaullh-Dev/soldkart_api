@@ -5,8 +5,6 @@ import { AdsPostInterface } from 'interface/adsPost.interface';
 import AdsPostSchema from '../../schema/adsPost.schema';
 import SearchSchema from '../../schema/search.schema';
 import mongoose from 'mongoose';
-import { readFile, deleteLocalFiles } from '../../utils/file.utils';
-import { s3UploadFile } from '../../utils/aws.utils';
 import S3UploadService from '../../services/s3Upload.service';
 import AdsPostService from './adsPost.services';
 import ApiValues from '../../apiValue';
@@ -98,52 +96,29 @@ class AdsPostController {
     res: Response,
     next: NextFunction
   ): Promise<any> => {
-    var filesPath: any = [];
-
     try {
       const files: any = req.files;
       const postId = req.body.postId;
-      let s3Urls: any = [];
 
-      for (let index = 0; index < files.length; index++) {
-        const file = files[index];
-        var filePath = file.destination + '\\' + file.filename;
-        const bufferData = readFile(filePath);
-        const response = await s3UploadFile(
-          `${this.apiValue.currentEnv}/postImage/${postId}/${index + 1}__${file.originalname}`,
-          file.mimetype,
-          bufferData
+      let s3Urls: Array<String> = files.map((file: any) => file.location);
+      var postData: any = await AdsPostSchema.findByIdAndUpdate(
+        { _id: new mongoose.Types.ObjectId(postId) },
+        { $push: { imageUrl: { $each: s3Urls } } },
+        { new: true }
+      );
+
+      if (postData) {
+        const newData = await this.adsPostService.getPostById(
+          postId,
+          postData._id,
+          defaultValue.adsType.myAds
         );
-        if (response !== '') {
-          s3Urls.push(response);
-        } else {
-          break;
-        }
-        filesPath.push(filePath);
-      }
-
-      if (files.length === s3Urls.length) {
-        var postData: any = await AdsPostSchema.findByIdAndUpdate(
-          { _id: new mongoose.Types.ObjectId(postId) },
-          { $push: { imageUrl: { $each: s3Urls } } },
-          { new: true }
-        );
-
-        if (postData) {
-          const newData = await this.adsPostService.getPostById(
-            postId,
-            postData._id,
-            defaultValue.adsType.myAds
-          );
-          return this.apiRes.successResData(res, 'Post Updated successfully', newData);
-        }
+        return this.apiRes.successResData(res, 'Post Updated successfully', newData);
       }
 
       return this.apiRes.errorResponse(res, 'Post not Update');
     } catch (error) {
       next(error);
-    } finally {
-      deleteLocalFiles(filesPath);
     }
   };
 
@@ -179,7 +154,7 @@ class AdsPostController {
         brands,
         price
       });
-      
+
       return this.apiRes.successResData(res, 'Post List send successfully', postList);
     } catch (error) {
       return this.apiRes.catchError(res);
@@ -276,7 +251,6 @@ class AdsPostController {
           .sort({ createdAt: -1 })
           .limit(10);
       } else {
-        
         adsData = await SearchSchema.find({
           keyword: { $regex: keyword, $options: 'i' }
         });
