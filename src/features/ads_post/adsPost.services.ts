@@ -8,15 +8,15 @@ class AdsPostService {
   public apiRes = new ResponseService();
   public adsPostSchema = AdsPostSchema;
 
-  public async getPostByUserId(params : {
-    uid?: string,
-    type?: string,
-    mainCats?: Array<string> | null,
-    subCats?: Array<string> | null,
-    brands?: Array<string> | null,
-    price?: any | null,
-    skipPostId?: string,
-    keyword?: string
+  public async getPostByUserId(params: {
+    uid?: string;
+    type?: string;
+    mainCats?: Array<string> | null;
+    subCats?: Array<string> | null;
+    brands?: Array<string> | null;
+    price?: any | null;
+    skipPostId?: string;
+    keyword?: string;
   }): Promise<any> {
     try {
       const { uid, type, mainCats, subCats, brands, price, skipPostId, keyword } = params;
@@ -81,12 +81,14 @@ class AdsPostService {
         });
       }
 
-      if(uid){
+      if (uid) {
         // this is for if request for MyAds else skipping his ads
         if (actualType === defaultValue.adsType.myAds) {
-          filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid) } });
+          filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid), isDeleted: false } });
         } else {
-          filter.push({ $match: { uid: { $ne: new mongoose.Types.ObjectId(uid) } } });
+          filter.push({
+            $match: { uid: { $ne: new mongoose.Types.ObjectId(uid) }, isDeleted: false }
+          });
         }
       }
 
@@ -131,7 +133,7 @@ class AdsPostService {
       });
 
       // this is for if request for favorites only
-      actualType === 'favorites' && filter.push({ $match: { isLike: true } });
+      actualType === defaultValue.adsType.favorites && filter.push({ $match: { isLike: true } });
 
       const postList = await this.adsPostSchema.aggregate(filter);
 
@@ -146,9 +148,9 @@ class AdsPostService {
       const filter: any = [];
 
       // this is for if request for MyAds
-      if(type === defaultValue.adsType.myAds) {
+      if (type === defaultValue.adsType.myAds) {
         filter.push({ $match: { _id: new mongoose.Types.ObjectId(id) } });
-      } 
+      }
 
       filter.push({
         $lookup: {

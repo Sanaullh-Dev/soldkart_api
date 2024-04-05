@@ -82,7 +82,9 @@ class AdsPostController {
           subCats
         });
 
-        return this.apiRes.successResData(res, 'Update successfully', newData);
+        const message = adsData.isDeleted ? 'Post deleted successfully' : 'Update successfully';
+
+        return this.apiRes.successResData(res, message, newData);
       } else {
         return this.apiRes.errorResponse(res, 'Data not updated');
       }
