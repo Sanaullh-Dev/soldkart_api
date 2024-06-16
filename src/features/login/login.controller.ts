@@ -8,6 +8,7 @@ import SmsServices from '../../services/sms.service';
 import User from '../../schema/user.schema';
 import { UserInterface } from '../../interface/user.interface';
 import ResponseService from '../../services/response.service';
+import mongoose from 'mongoose';
 
 class LoginController {
   public apiRes = new ResponseService();
@@ -24,24 +25,31 @@ class LoginController {
         return this.apiRes.validationErrorRes(res, error.array());
       }
 
-      const { loginWith, phone, email, password, name } = req.body;
+      const { loginWith, phone, email, password, name, id } = req.body;
       const loginId = loginWith === 'phone' ? phone : email;
 
       const hashPass = await bcrypt.hash(password, 10);
-      var user = new User({
-        userId: loginId,
-        name: name,
-        phone: phone ?? null,
-        email: email ?? null,
-        password: hashPass,
-        loginWith: loginWith
-      });
+      let userData = null;
 
-      const userData = await user.save();
+      if(id) {
+        userData = await User.findByIdAndUpdate(id, { password : hashPass });
+        if (!userData) return this.apiRes.errorResponse(res, 'User not found');
+      }else {
+        var user = new User({
+          userId: loginId,
+          name: name,
+          phone: phone ?? null,
+          email: email ?? null,
+          password: hashPass,
+          loginWith: loginWith
+        });
+  
+        userData = await user.save();
+  
+        if (!userData) return this.apiRes.errorResponse(res, 'Something Wrong in Sign Up');
+      }      
 
-      if (!userData) return this.apiRes.errorResponse(res, 'Something Wrong in Sign Up');
-
-      const token = this.userAuth.createToken(userData);
+      const token = this.userAuth.createToken(userData!);
 
       return this.apiRes.successResData(res, 'New user register successfully', {
         user: userData,
@@ -95,7 +103,8 @@ class LoginController {
     if (loginWith === 'phone') {
       this.otpServices.createOtp(phone, async (callback: any) => {
         if (callback.status) {
-          await this.smsServices.sendOtpSMS(callback.otp, phone);
+          console.log("🚀 ~ LoginController ~ this.otpServices.createOtp ~ callback:", callback);
+          // await this.smsServices.sendOtpSMS(callback.otp, phone);
           return this.apiRes.successResData(res, 'Success Sent OTP', { hash: callback.hash });
         } else {
           return next(callback.error);
@@ -107,17 +116,25 @@ class LoginController {
   };
 
   public verifyOTP = (req: Request, res: Response, next: NextFunction) => {
+    console.log("🚀 ~ LoginController ~ req:", req.body);
     try {
       const error = validationResult(req);
 
       if (!error.isEmpty()) {
         return this.apiRes.validationErrorRes(res, error.array());
       }
-      this.otpServices.verifyOtp(req.body, (error: any) => {
+
+      const { phone } = req.body;
+
+      this.otpServices.verifyOtp(req.body, async (error: any) => {
         if (error) {
           return this.apiRes.unauthorizedRes(res, error);
         } else {
-          return this.apiRes.successRes(res, 'OTP verify');
+          const userData: UserInterface | null = await User.findOne({ phone });
+          return this.apiRes.successResData(
+            res, 'OTP verify', 
+            { userExist : userData ? true : false, userData },
+          );
         }
       });
     } catch (error) {
@@ -224,6 +241,37 @@ class LoginController {
       // TODO : check valid for google account
     }
   };
+
+  public changePassword = (req: Request, res: Response) => {
+    try {
+      const error = validationResult(req);
+
+    if (!error.isEmpty()) {
+      return this.apiRes.validationErrorRes(res, error.array());
+    }
+
+    const { currentPassword, newPassword, userAuthId } = req.body;
+
+    User.findOne({ _id: new mongoose.Types.ObjectId(userAuthId.id) }).then((data: any) => {
+      if (!data) return this.apiRes.errorResponse(res, 'User not found');
+      bcrypt.compare(currentPassword, data.password, async (err: any, result: any) => {
+        if (err) {
+          return this.apiRes.unauthorizedRes(res, 'Invalid current password');
+        } else if (result == true) {
+          const hashPass = await bcrypt.hash(newPassword, 10);
+          const userData = await User.findByIdAndUpdate(userAuthId.id, { password : hashPass });
+        if (!userData) return this.apiRes.unauthorizedRes(res, 'Something went wrong, Try again later');
+          return this.apiRes.successRes(res, 'Password change Successfully');
+        } else {
+          return this.apiRes.unauthorizedRes(res, 'Invalid current password');
+        }
+      });
+    });
+      
+    } catch (error) {
+      return this.apiRes.unauthorizedRes(res, 'Something went wrong, Try again later');
+    }
+  }
 
   // public checkValidUser = (req: Request, res: Response) => {
   //   const error = validationResult(req);

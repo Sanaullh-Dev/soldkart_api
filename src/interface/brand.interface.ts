@@ -1,7 +1,8 @@
-export interface Brand {
-  _id?: string;
+import { ObjectId, Document } from "mongoose";
+
+export interface Brand extends Document {
   name: string;
-  mainCatId: string;
+  mainCatId: ObjectId;
   imageUrl: string;
   isActive: boolean;
 }

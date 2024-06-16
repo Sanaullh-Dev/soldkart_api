@@ -46,6 +46,7 @@ class LoginValidator {
   public customSignUpValidation = (req: Request, res: Response, next: NextFunction) => {
     const { loginWith, phone, email } = req.body;
     const phoneStr = phone.toString();
+    console.log("🚀 ~ LoginValidator ~ phoneStr:", phoneStr);
 
     if (loginWith == 'phone') {
       if (phoneStr.length != 10 || !this.rxgExpress.numberOnly(phoneStr)) {
@@ -75,6 +76,11 @@ class LoginValidator {
   public loginWithPasswordValidation = [
     check('userId', 'loginId did not given').not().isEmpty(),
     check('password', 'password did not given').not().isEmpty()
+  ];
+
+  public changePasswordValidation = [
+    check('currentPassword', 'current password did not given').not().isEmpty(),
+    check('newPassword', 'new password did not given').not().isEmpty()
   ];
 }
 

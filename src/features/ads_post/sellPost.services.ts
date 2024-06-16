@@ -1,25 +1,29 @@
 import ResponseService from '../../services/response.service';
 import AdsPostSchema from '../../schema/adsPost.schema';
 import SearchSchema from '../../schema/search.schema';
-import mongoose from 'mongoose';
+import mongoose, { Types } from 'mongoose';
 import { defaultValue } from '../../constant/defaultValues';
 
 class AdsPostService {
   public apiRes = new ResponseService();
   public adsPostSchema = AdsPostSchema;
 
-  public async getPostByUserId(params: {
+
+  public async getPostByUserId(
+    { uid, type, mainCats, subCats, brands, price, skipPostId, keyword }
+    : {
     uid?: string;
     type?: string;
-    mainCats?: Array<string> | null;
-    subCats?: Array<string> | null;
-    brands?: Array<string> | null;
+    mainCats?: Array<Types.ObjectId> | null;
+    subCats?: Array<Types.ObjectId> | null;
+    brands?: Array<Types.ObjectId> | null;
     price?: any | null;
-    skipPostId?: string;
+    skipPostId?: Array<string | Types.ObjectId>;
     keyword?: string;
   }): Promise<any> {
     try {
-      const { uid, type, mainCats, subCats, brands, price, skipPostId, keyword } = params;
+      // const { uid, type, mainCats, subCats, brands, price, skipPostId, keyword } = params;
+      // console.log("🚀 ~ AdsPostService ~ params:", params);
       const actualType = type || defaultValue.adsType.myAds;
       const filter: any = [];
 
@@ -27,7 +31,7 @@ class AdsPostService {
         filter.push({
           $match: {
             mainCatId: {
-              $in: mainCats.map((id: any) => new mongoose.Types.ObjectId(id))
+              $in: mainCats.map((id: any) => new Types.ObjectId(id))
             }
           }
         });
@@ -37,7 +41,7 @@ class AdsPostService {
         filter.push({
           $match: {
             subCatId: {
-              $in: subCats.map((id: any) => new mongoose.Types.ObjectId(id))
+              $in: subCats.map((id: any) => new Types.ObjectId(id))
             }
           }
         });
@@ -47,7 +51,7 @@ class AdsPostService {
         filter.push({
           $match: {
             brandId: {
-              $in: brands.map((id: any) => new mongoose.Types.ObjectId(id))
+              $in: brands.map((id: any) => new Types.ObjectId(id))
             }
           }
         });
@@ -64,9 +68,13 @@ class AdsPostService {
         }
       }
 
-      if (skipPostId) {
+      if (skipPostId && skipPostId.length > 0) {
         filter.push({
-          $match: { _id: { $ne: new mongoose.Types.ObjectId(skipPostId) } }
+          $match: { 
+            _id: { 
+              $nin: skipPostId.map(i => new Types.ObjectId(i.toString()))
+            }
+          }
         });
       }
 
@@ -84,10 +92,10 @@ class AdsPostService {
       if (uid) {
         // this is for if request for MyAds else skipping his ads
         if (actualType === defaultValue.adsType.myAds) {
-          filter.push({ $match: { uid: new mongoose.Types.ObjectId(uid), isDeleted: false } });
+          filter.push({ $match: { uid: new Types.ObjectId(uid), isDeleted: false } });
         } else {
           filter.push({
-            $match: { uid: { $ne: new mongoose.Types.ObjectId(uid) }, isDeleted: false }
+            $match: { uid: { $ne: new Types.ObjectId(uid) }, isDeleted: false }
           });
         }
       }
@@ -123,7 +131,7 @@ class AdsPostService {
           isActive: 1,
           views: { $size: '$views' },
           isLike: {
-            $in: [new mongoose.Types.ObjectId(uid), '$likes']
+            $in: [ uid, '$likes']
           },
           createdAt: 1,
           updatedAt: 1,
@@ -135,6 +143,7 @@ class AdsPostService {
       // this is for if request for favorites only
       actualType === defaultValue.adsType.favorites && filter.push({ $match: { isLike: true } });
 
+      // console.log("🚀 ~ AdsPostService ~ filter:", JSON.stringify(filter));
       const postList = await this.adsPostSchema.aggregate(filter);
 
       return postList ? postList : null;

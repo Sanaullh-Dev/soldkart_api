@@ -6,7 +6,7 @@ import Follower from '../../schema/follower.schema';
 import { UserInterface } from 'interface/user.interface';
 import ApiValues from '../../apiValue';
 import UserServices from './user.services';
-import AdsServices from '../ads_post/adsPost.services';
+import AdsServices from '../ads_post/sellPost.services';
 
 class UserController {
   public apiRes = new ResponseService();
@@ -31,6 +31,7 @@ class UserController {
       const adsData = await this.adsServices.getPostByUserId({
         uid: id
       });
+      console.log("🚀 ~ UserController ~ getUserData= ~ adsData:", adsData);
       const retData = { ...userData, ...followData, adsPosts: adsData };
       return this.apiRes.successResData(res, 'User data send successfully', retData);
     } catch (error) {
@@ -45,14 +46,15 @@ class UserController {
       if (!error.isEmpty()) {
         return this.apiRes.validationErrorRes(res, error.array());
       }
-      const { id, name, about, email, phone, profileImage } = req.body;
+      const { id, name, about, email, phone, profileImage, isWhatsapp } = req.body;
       const updateData: any = { name };
 
       if (about) updateData.about = about;
       if (email) updateData.email = email;
       if (phone) updateData.phone = phone;
+      if (isWhatsapp != undefined) updateData.isWhatsapp = isWhatsapp;
       if (profileImage || profileImage === '') updateData.profileImage = profileImage;
-
+      
       const userData: UserInterface | null = await Users.findByIdAndUpdate(
         id,
         { $set: updateData },
@@ -126,5 +128,25 @@ class UserController {
       return this.apiRes.notFoundRes(res, 'Something went wrong');
     }
   };
+
+  public deleteAccount = async (req: Request, res: Response, next : NextFunction) => {
+    try {
+      const { id } = req.body.userAuthId;
+      const userData = await Users.findById(id);
+      if (!userData) return this.apiRes.notFoundRes(res, 'User not found');
+      
+      await Users.findByIdAndUpdate(userData._id, { 
+        isDelete : true,
+        phone: "deleted - " + userData.phone,
+        email : "deleted - " + userData.email,
+      }, { new: true });
+
+      return this.apiRes.successRes(res, `User deleted successfully`);
+
+      
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 export default UserController;

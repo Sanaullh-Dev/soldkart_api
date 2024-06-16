@@ -1,7 +1,7 @@
 import express = require('express');
 import UserAuthMiddleware from '../../middleware/userAuth.middleware';
-import AdsPostValidator from './adsPost.validator';
-import AdsPostController from './adsPost.controller';
+import AdsPostValidator from './sellPost.validator';
+import AdsPostController from './sellPost.controller';
 import { uploadSellImageToS3 } from '../../utils/aws.utils';
 
 class AdsPostRoute {
@@ -48,7 +48,7 @@ class AdsPostRoute {
 
     this.express.post(
       '/addViewAction',
-      this.userAuth.userAuthToken,
+      // this.userAuth.userAuthToken,
       this.validator.addUserReactionValidation,
       this.controller.addViewReaction
     );

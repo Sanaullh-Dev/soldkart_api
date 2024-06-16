@@ -11,6 +11,7 @@ import { UserInterface } from '../../interface/user.interface';
 import ApiValues from '../../apiValue';
 import { ChatMessage } from '../../interface/chatMessage.interface';
 import { socketIoObj } from '../../index';
+import { ChatRoomInterface } from 'interface/chatRoom.interface';
 
 class ChatController {
   public apiRes = new ResponseService();
@@ -27,6 +28,7 @@ class ChatController {
 
       const { postId } = req.body;
       const buyerId = req.body.userAuthId.id;
+      console.log("🚀 ~ ChatController ~ 3111111111111111111:--", buyerId);
 
       const findPost = await adsPostSchema.findOne({ _id: postId });
       if (!findPost) return this.apiRes.notFoundRes(res, 'Ads Post not found');
@@ -34,7 +36,7 @@ class ChatController {
 
       const userData: Array<UserInterface> = await userSchema.find({
         _id: {
-          $in: [new mongoose.Types.ObjectId(buyerId), new mongoose.Types.ObjectId(findPost!.uid)]
+          $in: [new mongoose.Types.ObjectId(buyerId), findPost!.uid]
         }
       });
 
@@ -44,9 +46,20 @@ class ChatController {
       findId = userData.findIndex((item) => item._id?.toString() === sellerId);
       if (findId < 0) return this.apiRes.notFoundRes(res, 'Seller User Id not found');
 
-      const chatRoomData = await chatRoomSchema.findOne({ postId, buyerId, sellerId });
-      if (chatRoomData)
-        return this.apiRes.successResData(res, 'Already this chat room added', chatRoomData);
+      // It might be multiple chatRoom created because of delete option
+      const chatRoomData : ChatRoomInterface | null = await chatRoomSchema.findOne(
+        { postId, buyerId, sellerId, deleteUid: { $nin: [buyerId] }  });
+      console.log("🚀 ~ ChatController ~ createChatRoom= ~ chatRoomData:", chatRoomData);
+
+      if (chatRoomData){
+        console.log("🚀 ~ ChatController ~ createChatRoom= ~ chatRoomData:", chatRoomData);
+        const isDeleted = chatRoomData.deleteUid.filter((i: string) => i.toString() === buyerId);
+        console.log("🚀 ~ ChatController ~ createChatRoom= ~ isDeleted:", isDeleted);
+        if(isDeleted.length <= 0) {
+          return this.apiRes.successResData(res, 'Already this chat room added', chatRoomData);
+        };
+        
+      }
 
       const roomData = await chatRoomSchema.create({ postId, buyerId, sellerId });
       return this.apiRes.successResData(res, 'New Chat Added successfully', roomData);
@@ -122,13 +135,16 @@ class ChatController {
       }
 
       const { chatRoomId } = req.body;
+      console.log("🚀 ~ ChatController ~ getChatDetails= ~ chatRoomId:", req.body);
       const chatsData = await this.chatServices.getChatDetails(chatRoomId);
+      console.log("🚀 ~ ChatController ~ getChatDetails= ~ chatsData:", chatsData);
 
       if (chatsData.status) {
         const chatRoomData: any = await this.chatServices.getChatRoom(
           req.body.userAuthId.id,
           chatRoomId
         );
+        console.log("🚀 ~ ChatController ~ getChatDetails= ~ chatRoomData:", chatRoomData);
 
         return chatRoomData.status
           ? this.apiRes.successResData(res, 'Chats get successfully', {

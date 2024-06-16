@@ -1,10 +1,14 @@
-export interface ChatRoomInterface {
-  _id?: string;
-  postId: string;
-  buyerId: string;
-  sellerId: string;
+import { Document, ObjectId } from "mongoose";
+
+export interface ChatRoomInterface extends Document {
+  postId: ObjectId;
+  buyerId: ObjectId;
+  sellerId: ObjectId;
   blockBy?: string;
   isBlock: boolean;
-  isDelete: boolean;
-  addedImport?: Array<string>;
+  deleteUid: Array<string>;
+  addedImport?: Array<ObjectId>;
+  active: boolean;
+}
+export interface ChatRoomInterfaceDoc extends ChatRoomInterface, Document {   
 }

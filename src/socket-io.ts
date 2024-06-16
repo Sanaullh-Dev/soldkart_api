@@ -94,7 +94,7 @@ export class SocketIO {
         if (chatData) {
           this.onChangeMessageStatus(chatData);
           // * sending only receiver device to update
-          if (chatData.sendBy !== socket.handshake.query.userId!.toString()) {
+          if (chatData.sendBy.toString() !== socket.handshake.query.userId!.toString()) {
             this.onUpdateChatroom(msgData, chatData);
           }
         }
@@ -106,8 +106,8 @@ export class SocketIO {
   public sendImageMessage(msgData: ChatMessage, chatData: ChatRoomInterface) {
     try {
       const sockId = [
-        this.userSocketMap.get(msgData.sellerId),
-        this.userSocketMap.get(msgData.buyerId)
+        this.userSocketMap.get(msgData.sellerId.toString()),
+        this.userSocketMap.get(msgData.buyerId.toString())
       ];
 
       if (sockId && sockId.length > 0) {

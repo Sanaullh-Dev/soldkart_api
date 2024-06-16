@@ -4,17 +4,19 @@ import ResponseService from '../../services/response.service';
 import { AdsPostInterface } from 'interface/adsPost.interface';
 import AdsPostSchema from '../../schema/adsPost.schema';
 import SearchSchema from '../../schema/search.schema';
-import mongoose from 'mongoose';
+import mongoose, { ObjectId } from 'mongoose';
 import S3UploadService from '../../services/s3Upload.service';
-import AdsPostService from './adsPost.services';
+import AdsPostService from './sellPost.services';
 import ApiValues from '../../apiValue';
 import { defaultValue } from '../../constant/defaultValues';
+import { CommonFunction } from '../../utils/commonFunction.utils';
 
 class AdsPostController {
   public apiRes = new ResponseService();
   public s3UploadService = new S3UploadService();
   public adsPostService = new AdsPostService();
   public apiValue = new ApiValues();
+  public commonFun = new CommonFunction();
 
   // public uploadImages = async (
   //   req: Request,
@@ -178,33 +180,38 @@ class AdsPostController {
       });
 
       if (postData) {
+        // Get all under same sub Categories
         let similarPost: Array<any> = await this.adsPostService.getPostByUserId({
           uid: userId,
-          type: defaultValue.adsType.myAds,
+          type: defaultValue.adsType.otherAds,
           mainCats: [postData.mainCatId],
           subCats: [postData.subCatId],
-          skipPostId: postData._id
+          skipPostId: [ postData._id! ]
         });
-
+        
         if (similarPost.length <= 4) {
-          similarPost.push(
-            ...(await this.adsPostService.getPostByUserId({
+          const listIds : Array<string> = similarPost.map((da) => da._id);
+        
+          // Get all under same Main Categories
+          const otherAds: Array<any> = await this.adsPostService.getPostByUserId({
               uid: userId,
+              type: defaultValue.adsType.otherAds,
               mainCats: [postData.mainCatId],
-              skipPostId: postId._id
-            }))
-          );
+              skipPostId: [ ...listIds, postData._id! ] 
+            });
+          otherAds.length > 0 && this.commonFun.fillDataInList(otherAds, similarPost);
         }
-
         if (similarPost.length <= 4) {
-          similarPost.push(
-            ...(await this.adsPostService.getPostByUserId({
-              uid: userId,
-              skipPostId: postId
-            }))
-          );
+          const listIds : Array<ObjectId> = similarPost.map((da) => da._id.toString());
+        
+          // Get all Ads Post
+          const otherAds = await this.adsPostService.getPostByUserId({
+            uid: userId,
+            type: defaultValue.adsType.otherAds,
+            skipPostId: [ ...listIds, postData._id!.toString() ] 
+          });
+          otherAds.length > 0 && this.commonFun.fillDataInList(otherAds, similarPost);          
         }
-
         return this.apiRes.successResData(res, 'Post View Action added successfully', {
           postData,
           similarPost

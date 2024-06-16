@@ -1,5 +1,6 @@
-export interface Category {
-  _id?: string;
+import { Document } from "mongoose";
+
+export interface Category extends Document {
   name: string;
   imageUrl: string;
   isActive: boolean;

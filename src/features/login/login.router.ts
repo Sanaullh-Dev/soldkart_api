@@ -1,11 +1,13 @@
 import express = require('express');
 import LoginController from './login.controller';
 import LoginValidator from './login.validator';
+import UserAuth from '../../middleware/userAuth.middleware';
 
 class LoginRoute {
   public router: express.Application;
   public controller = new LoginController();
   public validator = new LoginValidator();
+  public userAuth = new UserAuth();
 
   constructor() {
     this.router = express();
@@ -49,6 +51,13 @@ class LoginRoute {
       '/checkValidUser',
       this.validator.checkValidUserValidation,
       this.controller.checkValidUser
+    );
+
+    this.router.post(
+      '/changePassword',
+      this.userAuth.userAuthToken,
+      this.validator.changePasswordValidation,
+      this.controller.changePassword
     );
   }
 }

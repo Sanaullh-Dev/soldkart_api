@@ -1,5 +1,6 @@
-export interface UserInterface {
-  _id?: string;
+import { Document, ObjectId } from "mongoose";
+
+export interface UserInterface extends Document {
   name: string;
   about: string;
   address: string;
@@ -8,7 +9,7 @@ export interface UserInterface {
   isWhatsapp: boolean;
   country: string;
   profileImage: string;
-  userId: string;
+  userId: ObjectId;
   password: string;
   loginWith: string;
   isDelete: boolean;

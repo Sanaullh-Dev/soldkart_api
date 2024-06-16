@@ -1,7 +1,8 @@
-import mongoose from 'mongoose';
+import { Types } from 'mongoose';
+const { ObjectId } = Types;
 import chatRoomSchema from '../../schema/chatRoom.schema';
 import ChatsSchema from '../../schema/chats.schema';
-import { ChatRoomInterface } from '../../interface/chatRoom.interface';
+import { ChatRoomInterface, ChatRoomInterfaceDoc } from '../../interface/chatRoom.interface';
 import { defaultValue } from '../../constant/defaultValues';
 import { ChatsInterface } from 'interface/chats.interface';
 import userSchema from '../../schema/user.schema';
@@ -21,8 +22,10 @@ class ChatServices {
   }
 
   public async getChatRoom(uId: string, chatRoomId?: string): Promise<any> {
+    console.log("🚀 ~ ChatServices ~ getChatRoom ~ chatRoomId:", chatRoomId);
+    console.log("🚀 ~ ChatServices ~ getChatRoom ~ uId:", uId);
     try {
-      const userId = new mongoose.Types.ObjectId(uId);
+      const userId = new ObjectId(uId);
 
       let query: any = {
         $or: [{ buyerId: userId }, { sellerId: userId }],
@@ -40,6 +43,8 @@ class ChatServices {
         .populate('sellerId', 'name profileImage status lastOnline')
         .lean();
 
+      console.log("🚀 ~ ChatServices ~ getChatRoom ~ list:", list);
+      
       if (list) {
         list = await Promise.all(
           list.map(async (room: any) => {
@@ -84,7 +89,7 @@ class ChatServices {
 
   public async unReadMessageCount(
     chatRoomId: string,
-    userId: mongoose.Types.ObjectId
+    userId: Types.ObjectId
   ): Promise<number> {
     try {
       const unReadMessage: Array<ChatsInterface> = await ChatsSchema.find({
@@ -141,14 +146,14 @@ class ChatServices {
     try {
       const { postId, buyerId, sellerId } = msgData;
 
-      const chatRoom: ChatRoomInterface | null = await this.chatRoom.findOne({
+      const chatRoom: ChatRoomInterfaceDoc | null = await this.chatRoom.findOne({
         postId,
         buyerId,
         sellerId
       });
 
       if (chatRoom) {
-        return await this.insertChats(msgData, chatRoom._id!, sendBy);
+        return await this.insertChats(msgData, chatRoom._id.toString(), sendBy);
       } else {
         // * if ChatRoom not found then creating new chatroom and then adding chat message
         const newChatRoomData = {
@@ -173,13 +178,13 @@ class ChatServices {
     try {
       const { postId, buyerId, sellerId } = msgData;
 
-      const chatRoom: ChatRoomInterface | null = await this.chatRoom.findOne({
+      const chatRoom: ChatRoomInterfaceDoc | null = await this.chatRoom.findOne({
         postId,
         buyerId,
         sellerId
       });
       if (chatRoom) {
-        return await this.insertChats(msgData, chatRoom._id!, sendBy);
+        return await this.insertChats(msgData, chatRoom._id, sendBy);
       } else {
         // * if ChatRoom not found then creating new chatroom and then adding chat message
         const newChatRoomData = {
@@ -200,14 +205,14 @@ class ChatServices {
     }
   }
 
-  public async insertChats(msgData: ChatMessage, chatRoomId: string, sendBy: string) {
+  public async insertChats(msgData: ChatMessage, chatRoomId: string | Types.ObjectId, sendBy: string) {
     try {
       const { messageType, message } = msgData;
       const chatData = {
-        chatRoomId,
+        chatRoomId : new ObjectId(chatRoomId),
         messageType,
         message,
-        sendBy: new mongoose.Types.ObjectId(sendBy),
+        sendBy: new ObjectId(sendBy),
         status: defaultValue.chatStatus.send
       };
       const chat = new ChatsSchema(chatData);
@@ -242,11 +247,11 @@ class ChatServices {
     }
   }
 
-  public async onReadMessage(chatData: ChatsInterface, status: string) {
+  public async onReadMessage(chatData: ChatsInterface, status: string) : Promise<ChatsInterface | null>  {
     try {
       const updatedDocuments = await ChatsSchema.findOneAndUpdate(
         {
-          _id: new mongoose.Types.ObjectId(chatData._id),
+          _id:chatData._id,
           status: { $ne: defaultValue.chatStatus.read }
         },
         { $set: { status } },

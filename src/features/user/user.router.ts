@@ -43,6 +43,12 @@ class UserRoute {
       this.validator.following,
       this.controller.addFollowing
     );
+
+    this.express.post(
+      '/deleteAccount',
+      this.userAuth.userAuthToken,
+      this.controller.deleteAccount
+    );
   }
 }
 
